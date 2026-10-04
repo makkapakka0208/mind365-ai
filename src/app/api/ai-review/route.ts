@@ -32,7 +32,20 @@ interface ReviewPayload {
     weeklyStudyTarget: number;
     weeklyReadingTarget: number;
   };
+  /** 日记之外的记录：习惯打卡、完成的任务 / 待办、周末计划、金句、读书、里程碑、时长备注、目标进度 */
+  activity?: Record<string, unknown>;
 }
+
+/** 所有周期共用的数据说明：日记之外的记录同样是这段时间做过的事 */
+const ACTIVITY_NOTE = [
+  "数据说明：除了日记（entries），activity 里是这段时间在其它地方留下的记录，同样算作实际做过的事，必须纳入复盘：",
+  "- habits：习惯打卡（daysDone 达标天数 / daysPlanned 计划天数，total 总量，dates 打卡日期）",
+  "- tasksDone / tasksOpen：本周任务里完成的 / 还没完成的；todosDone：完成的待办",
+  "- restPlans：周末 / 假期计划的完成情况（done / total 及完成的事项）",
+  "- quotes：新摘录的金句（说明在读什么、被什么打动）；books：读书进度和读完的书",
+  "- milestones：人生里程碑；timeNotes：学习 / 阅读时长的备注；goals：目标当前进度",
+  "日记没写不代表没做：只有日记和 activity 都没有相关内容时，才能写「无记录」。不要因为日记少就把这段时间说成空白或低效。",
+].join("\n");
 
 /* ─────────────────────────────────────────────
    System Prompts — 按复盘周期分层
@@ -47,7 +60,7 @@ const WEEKLY_SYSTEM_PROMPT = `
 - 不替用户总结"你的底层逻辑是X"；需要点出规律时，用"这周看起来……"并留个问句给 ta 自己答
 
 核心约束：
-- 某项无数据就写"本周无记录"，不补内容
+- 某项在日记和 activity 里都没有数据，才写"本周无记录"，不补内容
 - 禁止使用"波动但有方向""整体平稳""认知飞跃""底层逻辑"等空洞措辞
 - 禁止鼓励性结尾
 - 不输出 --- 分割线、不输出 ## ### 等 markdown 标题符号
@@ -90,8 +103,10 @@ function buildWeeklyPrompt(payload: ReviewPayload): string {
   const periodStr = `${payload.range.start} 至 ${payload.range.end} 这一周`;
 
   return [
-    `以下是我${periodStr}的日记、情绪评分、学习与阅读时数的完整数据：`,
+    `以下是我${periodStr}的日记、情绪评分、学习与阅读时数，以及习惯、任务、待办、计划、读书等记录：`,
     JSON.stringify(payload, null, 2),
+    "",
+    ACTIVITY_NOTE,
     "",
     "数据说明：entries[].readingHours 仅含日记文本的旧版字段，可能全为0；实际阅读总时长以 summary.totalReadingHours 为准——只要该值大于0就代表有阅读记录，不要因为 entries 里 readingHours 为0就写「无阅读记录」。",
     "",
@@ -101,10 +116,10 @@ function buildWeeklyPrompt(payload: ReviewPayload): string {
     "不是把事件重列一遍。用一两句话点出这周的题眼——哪件事最重、几件事之间有没有藏着的对比。读完要让人有「对，就是这样」的感觉，不是「这些我都知道」。",
     "",
     "一、本周都发生了什么",
-    "这周做了什么、完成了哪些计划、有什么收获和结果、遇到什么问题、见了谁谈了什么。只摆事实，按时间或重要性排。",
+    "这周做了什么、完成了哪些计划、有什么收获和结果、遇到什么问题、见了谁谈了什么。只摆事实，按时间或重要性排。日记和 activity 里的内容都要写进来（完成的任务、待办、习惯坚持了几天、读了什么、摘了哪些句子）。",
     "",
     "二、计划完成得怎么样",
-    "工作交付了什么、还差什么；这周的生活状态、家庭氛围怎样；看了什么书、学到什么。无对应记录的，如实写无。",
+    "工作交付了什么、还差什么（看 tasksDone / tasksOpen / todosDone）；习惯完成得怎样（habits 的达标天数对比计划天数）；周末 / 假期计划完成了多少（restPlans）；这周的生活状态、家庭氛围怎样；看了什么书、学到什么（books、quotes、timeNotes）。日记和 activity 都没有对应内容的，才如实写无。",
     "如果 payload 中有 goals 字段，在这一段末尾加目标完成情况：",
     "- 学习时长（goals.weeklyStudyTarget > 0 才做）：用 summary.totalStudyHours 对比 goals.weeklyStudyTarget，达到或超过目标用一句真诚但不夸张的话肯定；未达到直接说差了多少小时，给一条下周具体可行的调整建议，语气诚实不沉重。",
     "- 阅读时长（goals.weeklyReadingTarget > 0 才做）：同上逻辑。",
@@ -129,7 +144,14 @@ function buildMonthlyPrompt(payload: ReviewPayload): string {
     `这是我${periodStr}的行为、情绪、学习时数与日记数据：`,
     JSON.stringify(payload, null, 2),
     "",
+    ACTIVITY_NOTE,
+    "",
     "请按以下结构输出：",
+    "",
+    "本月盘点（先摆事实，再做分析）",
+    "- 用几行列出这个月实际做成的事：完成了哪些任务和待办（挑重点，说数量）、每个习惯达标几天 / 计划几天、周末和假期计划完成了多少、读完了哪本书 / 在读到哪、摘了多少句金句。日记和 activity 里的都算。",
+    "- 如果有 goals 字段：月度学习目标 = goals.weeklyStudyTarget × 本月天数 ÷ 7（保留一位小数），用 summary.totalStudyHours 对比，说清达到了还是差多少小时；阅读同理（goals.weeklyReadingTarget 对比 summary.totalReadingHours）。目标为 0 的那项跳过。",
+    "- 后面每个分析段落都要建立在这份盘点上，不能把做了很多事的月份分析成「低效」「空转」。",
     "",
     "一、当前所处的真实阶段",
     "- 结合本月数据，判断我目前处于哪种状态：生存积累期（建立基本盘）/ 能力爬坡期（有方向，在攀升）/ 平台停滞期（投入有但产出不增长）/ 混沌漂移期（缺乏方向，靠惯性运转）",
@@ -181,6 +203,8 @@ function buildYearlyPrompt(payload: ReviewPayload): string {
   return [
     `这是我${periodStr}的行为、情绪、学习时数与日记数据汇总：`,
     JSON.stringify(payload, null, 2),
+    "",
+    ACTIVITY_NOTE,
     "",
     "请按以下结构输出：",
     "",
@@ -315,6 +339,12 @@ function parsePayload(value: unknown): ReviewPayload | null {
       totalReadingHours: value.summary.totalReadingHours,
       totalStudyHours: value.summary.totalStudyHours,
     },
+    // goals 之前在这里被丢掉了，导致「对比周目标」那段一直拿不到数据
+    ...(isRecord(value.goals) && typeof value.goals.weeklyStudyTarget === "number" && typeof value.goals.weeklyReadingTarget === "number"
+      ? { goals: { weeklyStudyTarget: value.goals.weeklyStudyTarget, weeklyReadingTarget: value.goals.weeklyReadingTarget } }
+      : {}),
+    // activity 只含标题和数字；限制总长度，过长就不带（避免超出模型上下文）
+    ...(isRecord(value.activity) && JSON.stringify(value.activity).length <= 30_000 ? { activity: value.activity } : {}),
   };
 }
 

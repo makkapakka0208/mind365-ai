@@ -3,6 +3,7 @@ import { hasDiaryConsent } from "@/lib/ai-consent";
 ﻿import { apiFetch } from "@/lib/api";
 import { parseReadingHours } from "@/lib/analytics";
 import { toISODate } from "@/lib/date";
+import { buildReviewActivity } from "@/lib/review-activity";
 import type { DailyLog, ReviewReport } from "@/types";
 
 export type ReviewPeriod = "week" | "month" | "year";
@@ -231,7 +232,11 @@ export async function requestAiReflection(
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(buildReviewPayload(period, logs, range, summary, goals, await hasDiaryConsent())),
+    body: JSON.stringify({
+      ...buildReviewPayload(period, logs, range, summary, goals, await hasDiaryConsent()),
+      // 日记之外的记录（习惯、任务、待办、周末计划、金句、读书…）：没写进日记的事也要算进复盘
+      activity: buildReviewActivity(range),
+    }),
   });
 
   const contentType = response.headers.get("content-type") ?? "";

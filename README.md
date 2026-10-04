@@ -41,8 +41,8 @@ Create `.env.local` in the project root:
 ```env
 # AI features: DeepSeek official API (see src/lib/server/ai-provider.ts)
 DEEPSEEK_API_KEY=your_deepseek_key
-# Optional: defaults to deepseek-v4-pro; deepseek-flash is faster and cheaper
-# DEEPSEEK_MODEL=deepseek-v4-pro
+# Optional: defaults to deepseek-flash (fast, supports images); deepseek-v4-pro reasons deeper but is much slower
+# DEEPSEEK_MODEL=deepseek-flash
 
 # Legacy fallbacks, used only when DEEPSEEK_API_KEY is not set
 # SILICONFLOW_API_KEY=your_siliconflow_key
