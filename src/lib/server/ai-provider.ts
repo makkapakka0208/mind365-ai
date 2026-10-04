@@ -8,8 +8,8 @@
  * 3. 旧配置兼容：SILICONFLOW_API_KEY（或未指定服务商时的 OPENAI_API_KEY）→ SiliconFlow
  * 4. AI_PROVIDER=openai 且配置了 OPENAI_API_KEY → OpenAI
  *
- * DeepSeek 默认模型 deepseek-v4-pro（官方旗舰）；可用 DEEPSEEK_MODEL 覆盖，
- * 例如 deepseek-flash（DeepSeek-V4.1-Flash，更快更便宜）。
+ * DeepSeek 默认模型 deepseek-flash（快，且支持看图）；可用 DEEPSEEK_MODEL 覆盖，
+ * 例如 deepseek-v4-pro（深度推理，质量更高但慢很多，复盘要一两分钟，且不支持图片）。
  */
 
 export type AiProviderName = "deepseek" | "siliconflow" | "openai";
@@ -33,7 +33,7 @@ export function resolveAiProvider(): AiProvider | null {
           name: "deepseek",
           url: "https://api.deepseek.com/chat/completions",
           apiKey: deepseekKey,
-          model: process.env.DEEPSEEK_MODEL?.trim() || "deepseek-v4-pro",
+          model: process.env.DEEPSEEK_MODEL?.trim() || "deepseek-flash",
         }
       : null;
 

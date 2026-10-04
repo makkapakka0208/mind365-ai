@@ -424,7 +424,7 @@ export default function ReviewHubPage() {
               <div className="mt-6">
                 <AiReflectionPanel
                   emptyMessage={mode === "week" ? "当前无法生成本周 AI 复盘。" : "当前无法生成本月 AI 复盘。"}
-                  goals={mode === "week" ? goals : undefined}
+                  goals={goals}
                   logs={reviewData.logs}
                   period={mode}
                   range={reviewData.range}
