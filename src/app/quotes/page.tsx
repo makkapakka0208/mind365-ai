@@ -36,6 +36,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { QuoteImageImport, RecognizedPicker, type RecognizedQuote } from "@/components/quotes/quote-image-import";
 
 import { Bookshelf } from "@/components/library/bookshelf";
+import { ReadingSyncSection } from "@/components/library/reading-sync-section";
 import { NoteIndex, NoteReader } from "@/components/library/note-reader";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -3308,7 +3309,12 @@ export default function LibraryPage() {
         )}
         {activeTab === "quotes" && <QuotesSection onOpenQuote={onOpenQuote} scrollToId={scrollToId} />}
         {activeTab === "notes" && <ReadingNotebookSection />}
-        {activeTab === "shelf" && <Bookshelf quotes={quotes} />}
+        {activeTab === "shelf" && (
+          <>
+            <ReadingSyncSection />
+            <Bookshelf quotes={quotes} />
+          </>
+        )}
       </PageTransition>
 
       {/* Quote stack modal — scoped to a theme bucket when opened from archive,
