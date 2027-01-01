@@ -27,12 +27,15 @@ export function MobileTabBar() {
   const pathname = usePathname();
   const tabMode = useTabMode();
   // 卡通主题换用圆润图标
-  const cute = useThemeTint() === "sakura";
+  const tint = useThemeTint();
+  const cute = tint === "sakura";
 
+  const record: Tab = { label: "记录", href: "/daily-log", icon: cute ? Feather : NotebookPen };
+  const review: Tab = { label: "复盘", href: "/review", icon: cute ? Sparkles : ScanSearch };
+  const middleTabs = tint === "glass" ? [review, record] : [record, review];
   const tabs: Tab[] = [
     { label: "首页", href: "/", icon: cute ? House : Grid2x2 },
-    { label: "记录", href: "/daily-log", icon: cute ? Feather : NotebookPen },
-    { label: "复盘", href: "/review", icon: cute ? Sparkles : ScanSearch },
+    ...middleTabs,
     tabMode === "lifepath"
       ? { label: "主线", href: "/life-path", icon: cute ? Sprout : Compass }
       : { label: "书库", href: "/library", icon: cute ? BookHeart : BookOpen },

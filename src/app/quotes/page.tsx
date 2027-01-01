@@ -1845,7 +1845,7 @@ function ArchiveSection({
 function V5PageHeader() {
   return (
     <div>
-      <h1 className="library-page-title v5-eyebrow">灵感书库</h1>
+      <div className="v5-eyebrow">LIBRARY · 灵感书库</div>
     </div>
   );
 }
