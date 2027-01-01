@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
-import { THEME_CHANGE_EVENT } from "@/lib/theme";
+import { DEFAULT_THEME, getThemePreference, THEME_CHANGE_EVENT, type ThemePreference } from "@/lib/theme";
 
 /**
  * 把当前主题的 CSS 变量读成具体颜色，给 Chart.js 这类不能直接用 var() 的地方。
@@ -25,6 +25,14 @@ function readTint() {
   return document.documentElement.getAttribute("data-tint") ?? "";
 }
 
+export function useThemePreference() {
+  return useSyncExternalStore<ThemePreference>(subscribe, getThemePreference, () => DEFAULT_THEME);
+}
+
+export function useDarkTheme() {
+  return useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === "dark", () => false);
+}
+
 /** 当前配色主题，未使用配色主题时为空串。 */
 export function useThemeTint(): string {
   return useSyncExternalStore(subscribe, readTint, () => "");
@@ -38,8 +46,12 @@ function subscribeMobile(notify: () => void) {
   return () => query.removeEventListener("change", notify);
 }
 
+export function useMobileViewport() {
+  return useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_QUERY).matches, () => false);
+}
+
 export function useGlassMobile() {
-  const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_QUERY).matches, () => false);
+  const mobile = useMobileViewport();
   return useThemeTint() === "glass" && mobile;
 }
 

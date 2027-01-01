@@ -111,29 +111,6 @@ html[data-tint="glass"] .shell-viewport {
     var(--rain-light), var(--rain-base);
 }
 
-html[data-tint="glass"] .glass-small-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  border: 1px solid var(--v5-rule);
-  background: rgba(var(--v5-ink-rgb), .08);
-  color: var(--v5-accent);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-html[data-tint="glass"] .glass-small-button:hover {
-  background: var(--v5-accent-bg);
-}
-
-.glass-small-button:disabled {
-  opacity: .55;
-}
-
 html[data-tint="glass"] :is(.glass-feature, .daily-log-paper, .daily-log-side-card) {
   border: 1px solid var(--v5-rule) !important;
   background: linear-gradient(135deg, var(--m-paper-hi), var(--m-paper-lo)) !important;
@@ -171,21 +148,12 @@ html[data-tint="glass"] .home-greeting-particles {
   }
 
   html[data-tint="glass"] .glass-home-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
     padding: 1px 2px 0;
   }
 
   html[data-tint="glass"] .glass-home-heading h1 {
     font: italic 500 clamp(32px, 10vw, 36px) / 1.25 var(--glass-display);
     letter-spacing: -.01em;
-  }
-
-  html[data-tint="glass"] .glass-home-meta {
-    display: flex;
-    align-items: center;
   }
 
   .glass-mood-row {
@@ -204,10 +172,23 @@ html[data-tint="glass"] .home-greeting-particles {
     text-transform: uppercase;
   }
 
-  .glass-mood-count:not(:empty) {
-    margin-top: 3px;
-    color: var(--v5-ink2);
-    font: 11px / 1.4 var(--v5-sans);
+  .glass-mood-toast {
+    position: fixed;
+    z-index: 55;
+    right: 50%;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    width: max-content;
+    max-width: calc(100vw - 34px);
+    transform: translateX(50%);
+    padding: 9px 15px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass-bg-strong);
+    color: var(--v5-ink);
+    box-shadow: var(--glass-shadow);
+    font: 500 13px / 1.45 var(--v5-sans);
+    text-align: center;
+    pointer-events: none;
   }
 
   .glass-mood-faces {
@@ -229,12 +210,12 @@ html[data-tint="glass"] .home-greeting-particles {
     height: 42px;
     padding: 6px;
     border-radius: 50%;
-    background: color-mix(in srgb, #d9b8c4 18%, transparent);
-    color: color-mix(in srgb, #d9b8c4 80%, #fff);
+    background: color-mix(in srgb, var(--look-accent, #d9b8c4) 18%, transparent);
+    color: color-mix(in srgb, var(--look-accent, #d9b8c4) 80%, #fff);
   }
 
   .glass-mood-faces button[aria-pressed="true"] svg {
-    background: radial-gradient(circle at 35% 30%, #ead0dc, #d9b8c4);
+    background: radial-gradient(circle at 35% 30%, var(--look-accent-hi, #ead0dc), var(--look-accent, #d9b8c4));
     color: #735668;
     box-shadow: 0 6px 14px rgba(217, 184, 196, .45);
     transform: scale(1.06);
@@ -294,7 +275,7 @@ html[data-tint="glass"] .home-greeting-particles {
     height: 21px;
     margin-left: auto;
     margin-right: 4px;
-    color: #e1bcca;
+    color: var(--look-accent, #e1bcca);
     flex: none;
   }
 
@@ -303,14 +284,14 @@ html[data-tint="glass"] .home-greeting-particles {
     width: 100%;
     height: 14px;
     margin: 1px 0 7px;
-    color: #ebc9d7;
+    color: var(--look-accent, #ebc9d7);
     opacity: .62;
   }
 
   .streak-sprig,
   .streak-star {
     position: absolute;
-    color: #ead0dc;
+    color: var(--look-accent, #ead0dc);
     pointer-events: none;
     z-index: -1;
   }
@@ -394,8 +375,8 @@ html[data-tint="glass"] .home-greeting-particles {
   }
 
   .streak-month-day[aria-current="date"] span {
-    background: #d9b8c4;
-    color: #272129;
+    background: var(--look-accent, #d9b8c4);
+    color: var(--look-accent-ink, #272129);
   }
 
   .streak-month-day:disabled {
@@ -411,6 +392,50 @@ html[data-tint="glass"] .home-greeting-particles {
     box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
     -webkit-backdrop-filter: blur(7px) saturate(112%);
     backdrop-filter: blur(7px) saturate(112%);
+  }
+
+  .glass-home-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .glass-home-duo .glass-todo-card {
+    min-width: 0;
+    min-height: 137px;
+    padding: 12px 11px !important;
+    border-radius: 21px;
+  }
+
+  .glass-today-note {
+    display: block;
+    border: 1px solid var(--v5-rule);
+    color: var(--v5-ink2);
+    text-decoration: none;
+  }
+
+  .glass-today-note h2,
+  .glass-home-duo .glass-todo-heading {
+    font: italic 500 clamp(20px, 6.4vw, 27px) / 1.2 var(--glass-display);
+    color: var(--v5-accent);
+  }
+
+  .glass-today-note h2 {
+    margin: 3px 0 11px;
+  }
+
+  .glass-today-note p {
+    overflow-wrap: anywhere;
+    font: 14px / 1.56 var(--v5-serif);
+  }
+
+  .glass-home-duo .glass-todo-heading svg {
+    flex: none;
+    width: 14px;
+  }
+
+  .today-activities:empty {
+    display: none;
   }
 
   .glass-todo-card::before {
@@ -577,7 +602,7 @@ html[data-tint="glass"] .home-greeting-particles {
 
   /* The reading nook's dark floating bar, with Mind365 routes. */
   html[data-tint="glass"] .m-tab-bar {
-    --glass-dock-accent: #d9b8c4;
+    --glass-dock-accent: var(--look-accent, #d9b8c4);
     --glass-dock-glow: 0 8px 20px color-mix(in srgb, var(--glass-dock-accent) 45%, transparent);
     right: max(14px, env(safe-area-inset-right, 0px));
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
@@ -609,7 +634,7 @@ html[data-tint="glass"] .home-greeting-particles {
   }
 
   html[data-tint="glass"] .m-tab-bar a[aria-current="page"] {
-    color: #e8cdd8;
+    color: var(--look-accent-text, #e8cdd8);
   }
 
   html[data-tint="glass"] .m-tab-bar a:not([data-central]) .m-tab-icon {

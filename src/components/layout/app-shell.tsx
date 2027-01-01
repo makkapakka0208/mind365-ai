@@ -13,7 +13,7 @@ import { OnlineStatus } from "@/components/pwa/online-status";
 import { PWAInstallPrompt } from "@/components/pwa/install-prompt";
 import { ServiceWorkerRegister } from "@/components/pwa/sw-register";
 import { useAuth } from "@/lib/auth";
-import { useGlassBackground } from "@/lib/glass-background";
+import { useAppliedThemeAppearance } from "@/lib/apply-theme-appearance";
 import { useThemeTint } from "@/lib/theme-colors";
 
 interface AppShellProps {
@@ -37,7 +37,7 @@ const PATH_GROUPS: Record<string, string[]> = {
 export function AppShell({ children }: AppShellProps) {
   const pathname = usePathname();
   const { loading, authConfigured, user } = useAuth();
-  const background = useGlassBackground(loading ? null : user?.id ?? "guest");
+  const background = useAppliedThemeAppearance(loading ? null : user?.id ?? "guest");
   const cute = useThemeTint() === "sakura";
 
   // Login page should render without the shell

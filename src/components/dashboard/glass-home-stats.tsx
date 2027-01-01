@@ -1,15 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { MonthCalendarThumb } from "@/components/daily-log/month-calendar-thumb";
 import type { DailyLog } from "@/types";
 
 const MOODS = [
-  { face: "happy", label: "开心" },
-  { face: "calm", label: "平静" },
-  { face: "low", label: "低落" },
+  { face: "happy", label: "开心", message: "真好，愿这份开心多停留一会儿。" },
+  { face: "calm", label: "平静", message: "就这样慢一点，也很好。" },
+  { face: "low", label: "低落", message: "今天辛苦了，可以先歇一会儿。" },
 ] as const;
 
 type Mood = typeof MOODS[number]["face"];
@@ -49,33 +50,33 @@ function MoodFace({ face }: { face: Mood }) {
   );
 }
 
-export function GlassHomeStats({ logs, weeklyLogs, today }: {
+export function GlassHomeStats({ logs, today }: {
   logs: DailyLog[];
-  weeklyLogs: DailyLog[];
   today: string;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<Mood | null>(null);
-  const counts: Record<Mood, number> = { happy: 0, calm: 0, low: 0 };
-  for (const log of weeklyLogs) counts[moodFace(log.mood)] += 1;
-  const todayLog = weeklyLogs.find((log) => log.date === today);
+  const [feedback, setFeedback] = useState<{ text: string } | null>(null);
+  const todayLog = logs.find((log) => log.date === today);
   const active = selected ?? (todayLog ? moodFace(todayLog.mood) : null);
-  const selectedLabel = MOODS.find(({ face }) => face === selected)?.label;
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
 
   return (
     <>
-      <section aria-label="本周情绪" className="glass-mood-row">
-        <div>
-          <h2 lang="en">Mood</h2>
-          <p role="status" className="glass-mood-count">
-            {selected && `${selectedLabel} · 本周 ${counts[selected]} 次`}
-          </p>
-        </div>
+      <section aria-label="情绪" className="glass-mood-row">
+        <h2 lang="en">Mood</h2>
         <div className="glass-mood-faces">
-          {MOODS.map(({ face, label }) => (
+          {MOODS.map(({ face, label, message }) => (
             <button key={face} type="button" aria-pressed={active === face}
-              aria-label={`${label}，本周 ${counts[face]} 次`}
-              onClick={() => setSelected((prior) => prior === face ? null : face)}>
+              aria-label={label}
+              onClick={() => {
+                setSelected(face);
+                setFeedback({ text: message });
+              }}>
               <MoodFace face={face} />
             </button>
           ))}
@@ -84,6 +85,7 @@ export function GlassHomeStats({ logs, weeklyLogs, today }: {
 
       <MonthCalendarThumb fullMonth logs={logs} viewingDate={today}
         onPick={(date) => router.push(`/daily-log?date=${date}`)} />
+      {feedback && createPortal(<p role="status" className="glass-mood-toast">{feedback.text}</p>, document.body)}
     </>
   );
 }

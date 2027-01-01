@@ -31,8 +31,9 @@ import { useDailyLogsStore, useNotesStore, useQuotesStore } from "@/lib/storage-
 import { toggleTabMode, useTabMode } from "@/lib/tab-mode";
 import { setDiaryConsent, useDiaryConsent } from "@/lib/ai-consent";
 import { fileToAvatarDataUrl, saveProfile, useProfile } from "@/lib/profile";
-import { GlassBackgroundSettings } from "@/components/layout/glass-background-settings";
-import { DEFAULT_THEME, getThemePreference, setThemePreference, type ThemePreference } from "@/lib/theme";
+import { ThemeAppearanceSettings } from "@/components/layout/theme-appearance-settings";
+import { setThemePreference } from "@/lib/theme";
+import { useThemePreference } from "@/lib/theme-colors";
 
 const SERIF = '"Noto Serif SC", "Songti SC", serif';
 
@@ -115,9 +116,7 @@ export default function SettingsPage() {
     window.addEventListener(STORAGE_CHANGE_EVENT, update);
     return () => window.removeEventListener(STORAGE_CHANGE_EVENT, update);
   }, []);
-  // 挂载后读取，避免与 SSR 输出不一致
-  const [themePref, setThemePref] = useState<ThemePreference>(DEFAULT_THEME);
-  useEffect(() => { setThemePref(getThemePreference()); }, []);
+  const themePref = useThemePreference();
 
   useEffect(() => {
     const settings = getSettings();
@@ -461,10 +460,7 @@ export default function SettingsPage() {
                       color: active ? "var(--m-accent)" : "var(--m-ink3)",
                       boxShadow: active ? "var(--m-shadow-out)" : "none",
                     }}
-                    onClick={() => {
-                      setThemePreference(value);
-                      setThemePref(value);
-                    }}
+                    onClick={() => setThemePreference(value)}
                   >
                     <Icon size={13} />
                     {label}
@@ -473,7 +469,7 @@ export default function SettingsPage() {
               })}
             </div>
           </div>
-          {themePref === "glass" && <GlassBackgroundSettings />}
+          <ThemeAppearanceSettings key={themePref} theme={themePref} />
         </Panel>
       </StaggerItem>
 

@@ -30,6 +30,7 @@ import "./globals.css";
 import "./skins.css";
 import "./tints.css";
 import "./glass.css";
+import "./appearance.css";
 
 export const metadata: Metadata = {
   title: "Mind365",

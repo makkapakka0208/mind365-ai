@@ -17,7 +17,7 @@ import { DiaryBookModalPortal, FeaturedBookPreview } from "@/components/dashboar
 import { GlassHomeStats } from "@/components/dashboard/glass-home-stats";
 import { HomeTodoCard } from "@/components/dashboard/home-todo-card";
 import { getYearStats, TimeHero, YearDial } from "@/components/dashboard/time-hero";
-import { TodaySection } from "@/components/dashboard/today-section";
+import { GlassTodayNote, TodaySection } from "@/components/dashboard/today-section";
 import { ReadingResumeCard } from "@/components/library/reading-sync-section";
 import { RestPlanHomeCard } from "@/components/rest-plan/rest-plan-board";
 import { Button } from "@/components/ui/button";
@@ -1003,10 +1003,11 @@ export default function HomePage() {
       <div className="w-full">
         <section className="md:hidden">
           <div className="grid gap-3.5">
-            <header className={glassMobile ? "glass-home-heading" : undefined}>
-              {glassMobile && <h1 lang="en">{getGlassGreeting(now)}</h1>}
-              <div className={glassMobile ? "glass-home-meta" : "flex items-start justify-between pt-1"}>
-                {!glassMobile && (
+            {glassMobile ? (
+              <header className="glass-home-heading"><h1 lang="en">{getGlassGreeting(now)}</h1></header>
+            ) : (
+              <header>
+                <div className="flex items-start justify-between pt-1">
                   <div>
                     <div
                       className="font-bold leading-none"
@@ -1016,38 +1017,42 @@ export default function HomePage() {
                     </div>
                     <div className="mt-1.5 text-[13px]" style={{ color: "var(--m-ink3)" }}>{formatHeaderDate(now)}</div>
                   </div>
-                )}
-                <div className="flex gap-2">
-                  {[
-                    { href: "/life-path", label: "人生主线", Icon: Compass },
-                    { href: "/review", label: "复盘", Icon: Sparkles },
-                  ].map(({ href, label, Icon }) => (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-label={label}
-                      className="flex items-center justify-center"
-                      style={{
-                        width: 42,
-                        height: 42,
-                        borderRadius: 14,
-                        background: "var(--m-base-light)",
-                        border: "1px solid rgba(139,94,60,0.12)",
-                        boxShadow: "var(--m-shadow-out)",
-                        color: "var(--m-accent)",
-                      }}
-                    >
-                      <Icon size={18} />
-                    </Link>
-                  ))}
+                  <div className="flex gap-2">
+                    {[
+                      { href: "/life-path", label: "人生主线", Icon: Compass },
+                      { href: "/review", label: "复盘", Icon: Sparkles },
+                    ].map(({ href, label, Icon }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        aria-label={label}
+                        className="flex items-center justify-center"
+                        style={{
+                          width: 42,
+                          height: 42,
+                          borderRadius: 14,
+                          background: "var(--m-base-light)",
+                          border: "1px solid rgba(139,94,60,0.12)",
+                          boxShadow: "var(--m-shadow-out)",
+                          color: "var(--m-accent)",
+                        }}
+                      >
+                        <Icon size={18} />
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </header>
+              </header>
+            )}
 
             {/* ─ Greeting ─ */}
             {glassMobile ? (
               <>
-                <GlassHomeStats logs={logs} weeklyLogs={weeklyLogs} today={today} />
+                <GlassHomeStats logs={logs} today={today} />
+                <div className="glass-home-duo">
+                  <GlassTodayNote log={logs.find((log) => log.date === today)} />
+                  <HomeTodoCard glass />
+                </div>
                 <ReadingResumeCard />
               </>
             ) : (
@@ -1060,20 +1065,19 @@ export default function HomePage() {
             )}
 
             {/* ─ 今天：记录状态 / 习惯打卡 / 最近的你 / 正在发生 / 那年今日（与桌面端同一个板块） ─ */}
-            <TodaySection onOpenLog={setDiaryModalId} />
+            <TodaySection onOpenLog={setDiaryModalId} showRecordStatus={!glassMobile} />
             <RestPlanHomeCard />
 
             {/* ─ Time card ─ */}
             <HomePendulumCard />
 
             {/* ─ Todo quick card ─ */}
-            <HomeTodoCard glass={glassMobile} />
+            {!glassMobile && <HomeTodoCard />}
           </div>
 
           {/* 4 stat cards — mirrors the desktop dashboard row, stacked 2×2 on mobile */}
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {!glassMobile && <>
-              <DashboardCard
+          {!glassMobile && <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <DashboardCard
               action={
                 streak === 0 ? (
                   <Link className="text-sm font-medium" href="/record" style={{ color: "var(--m-accent)" }}>
@@ -1089,9 +1093,9 @@ export default function HomePage() {
               value={String(streak)}
             >
               <HeatmapMini logs={logs} />
-              </DashboardCard>
+            </DashboardCard>
 
-              <DashboardCard
+            <DashboardCard
               action={
                 weeklySummary.entries === 0 ? (
                   <Link className="text-sm font-medium" href="/record" style={{ color: "var(--m-accent)" }}>
@@ -1108,7 +1112,6 @@ export default function HomePage() {
             >
               <MoodSparkline values={moodSeries} />
               </DashboardCard>
-            </>}
 
             <DashboardCard
               action={
@@ -1141,10 +1144,10 @@ export default function HomePage() {
             >
               <ProgressRing current={weeklySummary.totalReadingHours} label="阅读进度" target={weeklyReadingTarget} />
             </DashboardCard>
-          </div>
+          </div>}
 
           {/* Mobile trends section */}
-          {logs.length > 0 && (
+          {!glassMobile && logs.length > 0 && (
             <div className="mt-5" id="mobile-trends">
               <CombinedTrendChart logs={logs} quotes={quotes} timeEntries={timeEntries} />
             </div>

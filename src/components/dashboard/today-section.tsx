@@ -139,7 +139,16 @@ function GoalRow({ title, pct }: { title: string; pct: number }) {
   );
 }
 
-export function TodaySection({ onOpenLog }: { onOpenLog: (id: string) => void }) {
+export function GlassTodayNote({ log }: { log?: DailyLog }) {
+  return (
+    <Link href="/daily-log" className="glass-todo-card glass-today-note">
+      <h2 lang="en">Today&apos;s note</h2>
+      <p>{log ? excerpt(log.thoughts, 72) || "今天已记录心情。" : "今天还没有记录"}</p>
+    </Link>
+  );
+}
+
+export function TodaySection({ onOpenLog, showRecordStatus = true }: { onOpenLog: (id: string) => void; showRecordStatus?: boolean }) {
   const logs = useDailyLogsStore();
   const todos = useTodosStore();
   const books = useBooks();
@@ -247,11 +256,11 @@ export function TodaySection({ onOpenLog }: { onOpenLog: (id: string) => void })
 
   return (
     <section
-      className="overflow-hidden"
+      className={showRecordStatus ? "overflow-hidden" : "today-activities overflow-hidden"}
       style={{ background: "var(--v5-card)", border: "1px solid var(--v5-rule)", borderRadius: 28, boxShadow: "var(--v5-sh-2)" }}
     >
       {/* 今天：记录状态 */}
-      <div
+      {showRecordStatus && <div
         className="flex items-center justify-between gap-6 px-6 py-4"
         style={{ background: "rgba(var(--v5-accent-rgb),0.04)" }}
       >
@@ -272,7 +281,7 @@ export function TodaySection({ onOpenLog }: { onOpenLog: (id: string) => void })
         <Link href="/daily-log" className="shrink-0 text-[14px] transition-opacity hover:opacity-80" style={{ fontFamily: SERIF, color: "var(--v5-accent)" }}>
           {todayLog ? "继续写 →" : "写一笔 →"}
         </Link>
-      </div>
+      </div>}
 
       <HabitQuickRow />
 

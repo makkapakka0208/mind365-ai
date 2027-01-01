@@ -1,0 +1,247 @@
+/* Sidebar and page structure stay the same when a theme is customized. */
+html[data-skin] {
+  --look-builtin-photo: var(--skin-texture);
+}
+
+html[data-tint="sky"],
+html[data-tint="sakura"] {
+  --look-builtin-photo: var(--tint-texture);
+}
+
+html[data-tint="glass"] {
+  --look-builtin-photo: var(--glass-default-photo, none);
+}
+
+html[data-look-wallpaper] :is(body, .v5-page-bg) {
+  --look-shade-top: color-mix(in srgb, var(--v5-bg) calc(100% - var(--look-image-strength)), transparent);
+  --look-shade-bottom: color-mix(in srgb, var(--v5-bg-warm) calc(100% - var(--look-image-strength)), transparent);
+  background:
+    linear-gradient(rgb(255 255 255 / var(--look-veil)), rgb(255 255 255 / var(--look-veil))),
+    linear-gradient(155deg, var(--look-shade-top), var(--look-shade-bottom)),
+    var(--look-photo) center / cover no-repeat,
+    linear-gradient(155deg, var(--v5-bg), var(--v5-bg-warm)) !important;
+  animation: none !important;
+}
+
+html[data-look-wallpaper][data-tint="sky"] .v5-page-bg::before {
+  display: none;
+}
+
+html[data-look-blur] :is(
+  [style*="--v5-card"], [style*="--m-base-light"], [style*="--m-paper-hi"], [style*="--m-paper-lo"],
+  .daily-log-paper, .daily-log-side-card, .daily-log-calendar, .daily-log-soft-panel, .diary-modal-card,
+  .glass-todo-card, .streak-month, .liquid-glass, .liquid-glass-strong, .m-tab-bar
+):not(:has(.fixed)) {
+  -webkit-backdrop-filter: blur(var(--look-blur)) saturate(125%) !important;
+  backdrop-filter: blur(var(--look-blur)) saturate(125%) !important;
+}
+
+html[data-look-card][data-tint="glass"] .glass-todo-card {
+  background: var(--v5-card) !important;
+}
+
+html[data-look-card][data-tint="glass"] .streak-month {
+  background:
+    radial-gradient(circle, rgba(249, 224, 235, .19) 1px, transparent 1.35px) center / 14px 14px,
+    var(--v5-card);
+}
+
+.theme-look-settings {
+  margin-top: 19px;
+  border-top: 1px solid var(--v5-rule);
+  padding-top: 14px;
+  font: 14px / 1.5 var(--v5-sans);
+}
+
+.theme-look-background,
+.theme-look-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-look-background {
+  justify-content: space-between;
+}
+
+.theme-look-hint {
+  margin-top: 2px;
+  color: var(--v5-ink3);
+  font-size: 12px;
+}
+
+.theme-look-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--v5-rule);
+  border-radius: 999px;
+  background: var(--v5-accent-bg);
+  color: var(--v5-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.theme-look-button:hover:enabled {
+  border-color: var(--v5-accent);
+}
+
+.theme-look-button:disabled,
+.theme-look-swatch:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.theme-look-details {
+  margin-top: 15px;
+  border: 1px solid var(--v5-rule);
+  border-radius: 17px;
+  background: var(--m-paper-soft);
+}
+
+.theme-look-details summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--v5-ink);
+  font-weight: 600;
+}
+
+.theme-look-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.theme-look-details summary svg {
+  flex: none;
+  color: var(--v5-accent);
+}
+
+.theme-look-details summary svg:last-child {
+  margin-left: auto;
+}
+
+.theme-look-details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+.theme-look-controls {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 4px 12px 13px;
+}
+
+.theme-look-slider {
+  display: grid;
+  grid-template-columns: minmax(5.7em, auto) minmax(55px, 1fr) 4em;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+}
+
+.theme-look-slider label {
+  color: var(--v5-ink);
+  font-size: 13px;
+}
+
+.theme-look-slider input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  accent-color: var(--v5-accent);
+}
+
+.theme-look-slider output {
+  color: var(--v5-ink2);
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-look-colors {
+  min-inline-size: 0;
+}
+
+.theme-look-colors legend {
+  padding: 0;
+  color: var(--v5-ink2);
+  font-size: 13px;
+}
+
+.theme-look-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.theme-look-swatch,
+.theme-look-color-picker {
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--glass-border);
+  border-radius: 50%;
+  flex: none;
+}
+
+.theme-look-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--v5-surface), 0 0 0 4px var(--v5-accent);
+}
+
+.theme-look-color-picker {
+  position: relative;
+  display: block;
+  background: conic-gradient(#e8a1b5, #ead18e, #a0ce9b, #8fcbdb, #bba7e9, #e8a1b5);
+}
+
+.theme-look-color-picker:focus-within {
+  outline: 2px solid var(--v5-accent);
+  outline-offset: 2px;
+}
+
+.theme-look-color-picker input {
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.theme-look-error {
+  margin-top: 8px;
+  color: var(--m-danger);
+  font-size: 12px;
+}
+
+@media (max-width: 420px) {
+  .theme-look-slider {
+    grid-template-columns: minmax(0, 1fr) 3.5em;
+    gap: 0 8px;
+  }
+
+  .theme-look-slider label {
+    grid-column: 1 / -1;
+  }
+
+  .theme-look-swatches {
+    gap: 8px 11px;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-look-blur] :is(
+    [style*="--v5-card"], [style*="--m-base-light"], [style*="--m-paper-hi"], [style*="--m-paper-lo"],
+    .daily-log-paper, .daily-log-side-card, .daily-log-calendar, .daily-log-soft-panel, .diary-modal-card,
+    .glass-todo-card, .streak-month, .liquid-glass, .liquid-glass-strong, .m-tab-bar
+  ) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

@@ -50,8 +50,12 @@ export const themeInitScript = `(function(){
 
 export function getThemePreference(): ThemePreference {
   if (typeof window === "undefined") return DEFAULT_THEME;
-  const raw = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemePreference | null;
-  return raw && STORED_PREFS.includes(raw) ? raw : DEFAULT_THEME;
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemePreference | null;
+    return raw && STORED_PREFS.includes(raw) ? raw : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
 }
 
 function systemPrefersDark(): boolean {
@@ -102,6 +106,11 @@ export function setThemePreference(pref: ThemePreference) {
 
 /** 跟随系统时响应系统切换。模块加载即注册（仅浏览器）。 */
 if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
+    applyTheme(getThemePreference());
+    window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+  });
   window
     .matchMedia("(prefers-color-scheme: dark)")
     .addEventListener("change", () => {
