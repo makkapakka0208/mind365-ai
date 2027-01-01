@@ -45,13 +45,13 @@ export function MobileTabBar() {
   };
 
   return (
-    <nav className="m-tab-bar md:hidden">
+    <nav aria-label="手机主导航" className="m-tab-bar md:hidden">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = isActive(tab.href);
 
         return (
-          <Link className={active ? "active" : ""} href={tab.href} key={tab.href}>
+          <Link aria-current={active ? "page" : undefined} className={active ? "active" : ""} href={tab.href} key={tab.href}>
             <span className="m-tab-icon">
               <Icon size={18} />
             </span>

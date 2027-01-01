@@ -1,19 +1,17 @@
-"use client";
-
 /**
  * 主题偏好：浅色 / 深色 / 跟随系统，外加
  * - 质感主题（灰泥 / 铜绿）：html[data-skin]，纹理 + 毛玻璃 + 衬线复古排版（skins.css）；铜绿同时是深色，复用深色覆盖。
- * - 清新主题（天蓝 / 卡通）：html[data-tint]，浅色，只换配色和花纹背景（tints.css）。
+ * - 配色主题（雨夜玻璃 / 天蓝 / 卡通）：html[data-tint]；雨夜玻璃也启用深色。
  * 明暗通过 html[data-theme="dark"] 生效（浅色不加属性）。未设置时默认灰泥。
- * layout.tsx 里有一段同逻辑的内联脚本负责首屏防闪烁。
+ * 首屏内联脚本使用相同的主题选项和颜色。
  */
 
 export type ThemeSkin = "plaster" | "patina";
-export type ThemeTint = "sky" | "sakura";
+export type ThemeTint = "sky" | "sakura" | "glass";
 export type ThemePreference = "light" | "dark" | "system" | ThemeSkin | ThemeTint;
 
 const SKINS: ThemeSkin[] = ["plaster", "patina"];
-const TINTS: ThemeTint[] = ["sky", "sakura"];
+const TINTS: ThemeTint[] = ["sky", "sakura", "glass"];
 
 export const THEME_STORAGE_KEY = "mind365-theme";
 export const THEME_CHANGE_EVENT = "mind365:theme-changed";
@@ -25,12 +23,30 @@ const STYLED_META_COLOR: Record<ThemeSkin | ThemeTint, string> = {
   patina: "#1f2b2c",
   sky: "#b9d9f5",
   sakura: "#f5e6e9",
+  glass: "#292d3d",
 };
 
 const STORED_PREFS: ThemePreference[] = ["light", "dark", "system", ...SKINS, ...TINTS];
 
-/** 没有保存过偏好时的默认主题（layout.tsx 首屏脚本里同步写死了一份）。 */
-export const DEFAULT_THEME: ThemePreference = "plaster";
+/** 没有保存过偏好时的默认主题。 */
+export const DEFAULT_THEME = "plaster" satisfies ThemePreference;
+
+export const DEFAULT_THEME_COLOR = STYLED_META_COLOR[DEFAULT_THEME];
+
+export const themeInitScript = `(function(){
+  try {
+    var root=document.documentElement;
+    var value=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
+    var pref=${JSON.stringify(STORED_PREFS)}.includes(value)?value:${JSON.stringify(DEFAULT_THEME)};
+    var dark=pref==="dark"||pref==="patina"||pref==="glass"||(pref==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
+    if(dark)root.setAttribute("data-theme","dark");
+    if(${JSON.stringify(SKINS)}.includes(pref))root.setAttribute("data-skin",pref);
+    if(${JSON.stringify(TINTS)}.includes(pref))root.setAttribute("data-tint",pref);
+    else root.removeAttribute("data-tint");
+    var meta=document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.content=${JSON.stringify(STYLED_META_COLOR)}[pref]||(dark?${JSON.stringify(DARK_META_COLOR)}:${JSON.stringify(LIGHT_META_COLOR)});
+  } catch {}
+})();`;
 
 export function getThemePreference(): ThemePreference {
   if (typeof window === "undefined") return DEFAULT_THEME;
@@ -44,7 +60,7 @@ function systemPrefersDark(): boolean {
 
 export function resolveTheme(pref: ThemePreference): "light" | "dark" {
   if (pref === "system") return systemPrefersDark() ? "dark" : "light";
-  if (pref === "dark" || pref === "patina") return "dark";
+  if (pref === "dark" || pref === "patina" || pref === "glass") return "dark";
   return "light";
 }
 
@@ -78,7 +94,7 @@ function applyTheme(pref: ThemePreference) {
 
 export function setThemePreference(pref: ThemePreference) {
   if (typeof window === "undefined") return;
-  // 「跟随系统」也显式保存：未保存时走 DEFAULT_THEME（灰泥），两者需要区分
+  // 显式保存「跟随系统」，区分用户选择和默认主题。
   window.localStorage.setItem(THEME_STORAGE_KEY, pref);
   applyTheme(pref);
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));

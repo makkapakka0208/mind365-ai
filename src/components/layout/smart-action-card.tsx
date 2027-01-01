@@ -52,7 +52,7 @@ export function SmartActionCard() {
 
   return (
     <Link
-      className="group block rounded-2xl p-4 transition-all"
+      className="shell-smart-link group block rounded-2xl p-4 transition-all"
       href={action.ctaHref}
       style={{
         background: variant.bg,
@@ -72,7 +72,7 @@ export function SmartActionCard() {
       }}
     >
       <div
-        className="mb-2"
+        className="shell-smart-label mb-2"
         style={{
           fontFamily: "var(--v5-sans)",
           fontSize: 11,
@@ -83,6 +83,7 @@ export function SmartActionCard() {
         {variant.eyebrow}
       </div>
       <div
+        className="shell-smart-message"
         style={{
           fontFamily: "var(--v5-serif)",
           fontSize: 14.5,
@@ -94,7 +95,7 @@ export function SmartActionCard() {
         {action.message}
       </div>
       <div
-        className="mt-3 inline-flex items-center gap-1"
+        className="shell-smart-cta mt-3 inline-flex items-center gap-1"
         style={{
           fontFamily: "var(--v5-sans)",
           fontSize: 12.5,

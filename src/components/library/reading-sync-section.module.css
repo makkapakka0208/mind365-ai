@@ -1,0 +1,289 @@
+/* Shelf geometry, cover spines and inline progress adapted from Weread's .bk-* styles. */
+.section {
+  width: min(100%, 960px);
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--v5-rule);
+  border-radius: 24px;
+  background: var(--glass-bg);
+  box-shadow: var(--v5-sh-2);
+  color: var(--v5-ink);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px clamp(13px, 3vw, 25px) 8px;
+}
+
+.wordmark {
+  font: italic 500 clamp(32px, 5vw, 48px)/1 "Bodoni Moda", Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.subtitle {
+  margin-top: 4px;
+  color: var(--v5-ink3);
+  font-size: 12px;
+}
+
+.refresh {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--v5-rule);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  color: var(--v5-accent);
+}
+
+.refresh:hover,
+.tabs button:hover {
+  background: var(--v5-accent-bg);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--v5-rule);
+}
+
+.tabs button {
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--v5-ink3);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tabs button[aria-pressed="true"] {
+  color: var(--v5-accent);
+}
+
+.tabs button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto calc(50% - 22px) 0;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.body {
+  padding: 13px clamp(12px, 3vw, 24px) 15px;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 4px 0 11px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.label::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 5px;
+  background: var(--v5-accent);
+}
+
+.label span {
+  color: var(--v5-ink3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: clamp(66px, 17vw, 148px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(12px, 2.5vw, 24px);
+  margin-bottom: 21px;
+  padding: clamp(12px, 2.5vw, 23px);
+  border: 1px solid var(--v5-rule);
+  border-radius: 19px;
+  background: linear-gradient(135deg, var(--m-paper-hi), var(--m-paper-lo));
+  box-shadow: var(--v5-sh-1);
+}
+
+.featureTitle {
+  overflow-wrap: anywhere;
+  font: 700 clamp(16px, 2.7vw, 24px)/1.35 var(--v5-serif);
+}
+
+.chapter,
+.meta {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.meta {
+  color: var(--v5-ink3);
+}
+
+.freshness {
+  margin-top: 14px;
+  color: var(--v5-ink3);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.readLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 9px;
+  padding: 7px 11px;
+  min-height: 42px;
+  border-radius: 999px;
+  background: var(--v5-accent-fill);
+  color: var(--v5-accent-fill-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cover {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  place-items: center;
+  padding: 9% 12%;
+  border-radius: 3px 9px 9px 3px;
+  background: linear-gradient(150deg, hsl(var(--book-hue) 34% 80%), hsl(calc(var(--book-hue) + 24) 30% 66%));
+  box-shadow: 0 5px 12px rgba(14, 21, 33, .25), inset 3px 0 rgba(255, 255, 255, .4), inset -1px 0 rgba(0, 0, 0, .13);
+  color: #302631;
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 7%;
+  width: 2px;
+  background: rgba(0, 0, 0, .12);
+}
+
+.cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover span,
+.bookName {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.cover span {
+  font: 700 clamp(9px, 1.7vw, 16px)/1.35 var(--v5-sans);
+  text-align: center;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(9px, 2vw, 18px);
+}
+
+.book {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.bookWrap {
+  position: relative;
+}
+
+.bookName {
+  margin-top: 5px;
+  font-size: clamp(11px, 1.55vw, 15px);
+  -webkit-line-clamp: 2;
+}
+
+.featureProgress {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.section progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  appearance: none;
+  overflow: hidden;
+  border: none;
+  border-radius: 5px;
+  background: var(--v5-rule);
+  accent-color: var(--v5-accent);
+}
+
+.section progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.section progress::-webkit-progress-value {
+  background: var(--v5-accent);
+}
+
+.section progress::-moz-progress-bar {
+  background: var(--v5-accent);
+}
+
+.coverProgress {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.coverProgress span {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff5fb;
+  color: #382c3a;
+  font: 600 clamp(9px, 1.5vw, 13px)/1.45 var(--v5-sans);
+}
+
+.coverProgress progress {
+  position: absolute;
+  inset: auto 7% 6px;
+  width: 86%;
+  height: 3px;
+  background: rgba(255, 255, 255, .66);
+}
+
+.coverProgress progress::-webkit-progress-value {
+  background: #486c93;
+}
+
+.coverProgress progress::-moz-progress-bar {
+  background: #486c93;
+}

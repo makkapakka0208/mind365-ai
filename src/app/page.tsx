@@ -798,7 +798,7 @@ function V5HeroPanel({ now, greeting, reviewBadge, dailyQuote }: V5HeroPanelProp
 
   return (
     <div
-      className="relative overflow-hidden"
+      className="glass-feature relative overflow-hidden"
       style={{
         borderRadius: 32,
         background: "linear-gradient(135deg, var(--m-paper-hi) 0%, var(--m-paper-lo) 100%)",
@@ -806,7 +806,7 @@ function V5HeroPanel({ now, greeting, reviewBadge, dailyQuote }: V5HeroPanelProp
       }}
     >
       {/* 暖色飘尘氛围层 */}
-      <ParticleField count={20} speed={0.12} color="200, 150, 96" />
+      <div className="home-greeting-particles"><ParticleField count={20} speed={0.12} color="200, 150, 96" /></div>
 
       <div className="relative" style={{ padding: "30px 44px 30px" }}>
         {/* 上：问候 / 日期 */}
@@ -1029,7 +1029,7 @@ export default function HomePage() {
 
             {/* ─ Greeting ─ */}
             <div
-              className="px-0.5"
+              className="home-mobile-greeting px-0.5"
               style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--m-ink)", lineHeight: 1.05, fontFamily: SERIF }}
             >
               {getGreeting(now)}

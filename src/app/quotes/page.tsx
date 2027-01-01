@@ -99,7 +99,9 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void 
 
   return (
     <div
-      className="inline-flex self-start"
+      className="library-tabs inline-flex self-start"
+      aria-label="灵感书库栏目"
+      role="group"
       style={{
         padding: 4,
         borderRadius: 14,
@@ -113,6 +115,7 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void 
         return (
           <button
             className="inline-flex items-center"
+            aria-pressed={isActive}
             key={id}
             onClick={() => onChange(id)}
             type="button"
@@ -1842,7 +1845,7 @@ function ArchiveSection({
 function V5PageHeader() {
   return (
     <div>
-      <div className="v5-eyebrow">LIBRARY · 灵感书库</div>
+      <h1 className="library-page-title v5-eyebrow">灵感书库</h1>
     </div>
   );
 }

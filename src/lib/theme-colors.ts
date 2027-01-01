@@ -25,7 +25,7 @@ function readTint() {
   return document.documentElement.getAttribute("data-tint") ?? "";
 }
 
-/** 当前清新主题（"sky" | "sakura"），不是清新主题时为空串 */
+/** 当前配色主题，未使用配色主题时为空串。 */
 export function useThemeTint(): string {
   return useSyncExternalStore(subscribe, readTint, () => "");
 }

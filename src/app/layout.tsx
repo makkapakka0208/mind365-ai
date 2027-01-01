@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { AppShell } from "@/components/layout/app-shell";
 import { ConfirmHost } from "@/components/ui/confirm-host";
 import { AuthProvider } from "@/lib/auth";
+import { DEFAULT_THEME_COLOR, themeInitScript } from "@/lib/theme";
 
 // 自托管字体（构建时打包，国内无需访问 Google Fonts）
 import "@fontsource/noto-serif-sc/400.css";
@@ -28,6 +29,7 @@ import "@fontsource/cormorant-garamond/400-italic.css";
 import "./globals.css";
 import "./skins.css";
 import "./tints.css";
+import "./glass.css";
 
 export const metadata: Metadata = {
   title: "Mind365",
@@ -50,7 +52,6 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ece8df", // 与默认主题（灰泥）一致
 };
 
 export default function RootLayout({
@@ -61,10 +62,11 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
+        <meta name="theme-color" content={DEFAULT_THEME_COLOR} suppressHydrationWarning />
         {/* 首屏前同步应用主题，防止暗色模式闪白（与 src/lib/theme.ts 逻辑一致） */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var r=document.documentElement;var p=localStorage.getItem("mind365-theme")||"plaster";var d=p==="dark"||p==="patina"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);if(d){r.setAttribute("data-theme","dark");}if(p==="plaster"||p==="patina"){r.setAttribute("data-skin",p);}if(p==="sky"||p==="sakura"){r.setAttribute("data-tint",p);}}catch(e){}})();`,
+            __html: themeInitScript,
           }}
         />
         {/* PWA Icons */}

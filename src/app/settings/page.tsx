@@ -31,6 +31,7 @@ import { useDailyLogsStore, useNotesStore, useQuotesStore } from "@/lib/storage-
 import { toggleTabMode, useTabMode } from "@/lib/tab-mode";
 import { setDiaryConsent, useDiaryConsent } from "@/lib/ai-consent";
 import { fileToAvatarDataUrl, saveProfile, useProfile } from "@/lib/profile";
+import { GlassBackgroundSettings } from "@/components/layout/glass-background-settings";
 import { DEFAULT_THEME, getThemePreference, setThemePreference, type ThemePreference } from "@/lib/theme";
 
 const SERIF = '"Noto Serif SC", "Songti SC", serif';
@@ -426,7 +427,7 @@ export default function SettingsPage() {
 
       {/* ── 外观主题 ── */}
       <StaggerItem index={0}>
-        <Panel className="p-6 sm:p-8">
+        <Panel id="appearance" className="scroll-mt-4 p-6 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="flex items-center gap-2 whitespace-nowrap text-lg font-semibold" style={{ color: "var(--m-ink)" }}>
@@ -435,10 +436,11 @@ export default function SettingsPage() {
               </h3>
             </div>
             <div
-              className="flex shrink-0 flex-wrap rounded-xl p-1"
+              className="flex min-w-0 flex-wrap rounded-xl p-1"
               style={{ background: "var(--m-base)", border: "1px solid var(--m-rule)" }}
             >
               {([
+                { value: "glass", label: "雨夜玻璃", Icon: Swatch("#50576a", "#e4bed0") },
                 { value: "light", label: "浅色", Icon: Sun },
                 { value: "dark", label: "深色", Icon: Moon },
                 { value: "system", label: "跟随系统", Icon: MonitorSmartphone },
@@ -451,6 +453,7 @@ export default function SettingsPage() {
                 return (
                   <button
                     key={value}
+                    aria-pressed={active}
                     type="button"
                     className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all"
                     style={{
@@ -470,6 +473,7 @@ export default function SettingsPage() {
               })}
             </div>
           </div>
+          {themePref === "glass" && <GlassBackgroundSettings />}
         </Panel>
       </StaggerItem>
 

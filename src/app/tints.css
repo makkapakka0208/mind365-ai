@@ -402,9 +402,9 @@ html[data-tint] :is(
   .daily-log-calendar,
   .diary-modal-card
 ):not(:has(.fixed)) {
-  -webkit-backdrop-filter: blur(26px) saturate(160%);
-  backdrop-filter: blur(26px) saturate(160%);
-  border-color: rgba(255, 255, 255, 0.55) !important;
+  -webkit-backdrop-filter: var(--tint-card-filter, blur(26px) saturate(160%));
+  backdrop-filter: var(--tint-card-filter, blur(26px) saturate(160%));
+  border-color: var(--tint-card-edge, rgba(255, 255, 255, 0.55)) !important;
 }
 
 /* 浅色主题里写死的暖米色 → 跟随主题的白色半透明 */
