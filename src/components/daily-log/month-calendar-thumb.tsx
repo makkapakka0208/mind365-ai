@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Moon } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { getTodayISODate, parseISODate, toISODate } from "@/lib/date";
 import type { DailyLog } from "@/types";
 
 const WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
+const HOME_WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 
 function mondayFirstIndex(jsDay: number): number {
   return (jsDay + 6) % 7;
@@ -43,10 +44,11 @@ function buildMonthGrid(
   viewingDate: string,
   todayIso: string,
   moodByDate: Map<string, number>,
+  sundayFirst: boolean,
 ): Cell[] {
   const firstOfMonth = new Date(cursorYear, cursorMonth - 1, 1);
   const daysInMonth = new Date(cursorYear, cursorMonth, 0).getDate();
-  const leadingBlanks = mondayFirstIndex(firstOfMonth.getDay());
+  const leadingBlanks = sundayFirst ? firstOfMonth.getDay() : mondayFirstIndex(firstOfMonth.getDay());
 
   const cells: Cell[] = [];
   for (let i = 0; i < leadingBlanks; i += 1) {
@@ -75,6 +77,25 @@ interface MonthCalendarThumbProps {
   fullMonth?: boolean;
 }
 
+function CalendarSprig({ right = false }: { right?: boolean }) {
+  return (
+    <svg className={right ? "streak-sprig streak-sprig-right" : "streak-sprig"} viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M4 44C14 34 22 22 26 6" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      <path d="M10 36c-5-1-7-5-6-9 4 1 7 5 6 9zM15 29c-5-2-6-6-5-10 4 2 6 6 5 10zM20 21c-4-3-5-7-3-10 3 2 5 6 3 10zM13 38c4-3 9-3 12 0-4 3-9 3-12 0zM18 30c4-3 9-3 12-1-4 4-9 4-12 1zM22 21c4-3 8-4 11-2-3 4-8 5-11 2z"
+        fill="currentColor" opacity=".55" />
+      <circle cx="27" cy="5" r="2" fill="currentColor" />
+    </svg>
+  );
+}
+
+function CalendarStar({ lower = false }: { lower?: boolean }) {
+  return (
+    <svg className={lower ? "streak-star streak-star-lower" : "streak-star"} viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function MonthCalendarThumb({
   logs,
   viewingDate,
@@ -97,7 +118,7 @@ export function MonthCalendarThumb({
     return m;
   }, [logs]);
 
-  const cells = buildMonthGrid(cursor.year, cursor.month, viewingDate, todayIso, moodByDate);
+  const cells = buildMonthGrid(cursor.year, cursor.month, viewingDate, todayIso, moodByDate, fullMonth);
 
   function getCurrentWeekCells() {
     const viewingInCursor =
@@ -151,7 +172,8 @@ export function MonthCalendarThumb({
 
   return (
     <div className={fullMonth ? "streak-month" : "daily-log-calendar"} role={fullMonth ? "group" : undefined}
-      aria-label={fullMonth ? "连续记录日历" : undefined}>
+      aria-label={fullMonth ? "日历" : undefined}>
+      {fullMonth && <><CalendarSprig /><CalendarSprig right /><CalendarStar /><CalendarStar lower /></>}
       <div className={fullMonth ? "streak-month-heading" : "flex items-start justify-between"}>
         <button
           aria-label="上一个月"
@@ -164,8 +186,8 @@ export function MonthCalendarThumb({
 
         {fullMonth ? (
           <div className="streak-month-name" aria-live="polite">
-            <span>{MONTH_EN[cursor.month - 1]}</span>
-            <span className="streak-month-year">{cursor.year}</span>
+            <span lang="en">{MONTH_EN[cursor.month - 1]}</span>
+            {cursor.year !== today.getFullYear() && <span className="streak-month-year">{cursor.year}</span>}
           </div>
         ) : (
           <div className="text-center">
@@ -187,12 +209,24 @@ export function MonthCalendarThumb({
         >
           <ChevronRight size={18} />
         </button>
-        {fullMonth && <Moon className="streak-month-moon" size={20} aria-hidden="true" />}
+        {fullMonth && (
+          <svg className="streak-month-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z" />
+          </svg>
+        )}
       </div>
 
+      {fullMonth && (
+        <svg className="streak-month-flourish" viewBox="0 0 320 14" aria-hidden="true">
+          <path d="M8 7h128M184 7h128" stroke="currentColor" strokeWidth=".8" />
+          <path d="M160 1l3 6-3 6-3-6z" fill="currentColor" />
+          <circle cx="146" cy="7" r="1.6" fill="currentColor" />
+          <circle cx="174" cy="7" r="1.6" fill="currentColor" />
+        </svg>
+      )}
       <div className={fullMonth ? "streak-month-weekdays" : "mt-7 grid grid-cols-7 gap-2 text-center text-xs font-medium"} style={{ color: "var(--v5-ink3)" }}>
-        {WEEKDAYS.map((w) => (
-          <div key={w}>{w}</div>
+        {(fullMonth ? HOME_WEEKDAYS : WEEKDAYS).map((w, index) => (
+          <div key={index} aria-label={fullMonth ? "星期" + "日一二三四五六"[index] : undefined}>{w}</div>
         ))}
       </div>
 

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -64,6 +63,14 @@ function getGreeting(date: Date) {
   if (hour < 18) return "下午好 ";    // 原：下午好
   if (hour < 21) return "晚上好 ";    // 原：晚上好
   return "晚安，愿你好梦相伴";
+}
+
+function getGlassGreeting(date: Date) {
+  const hour = date.getHours();
+  if (hour < 5) return "Good night";
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 function getGreetingHeadline(date: Date) {
@@ -996,57 +1003,50 @@ export default function HomePage() {
       <div className="w-full">
         <section className="md:hidden">
           <div className="grid gap-3.5">
-            {/* ─ Header ─ */}
-            <div className="flex items-start justify-between pt-1">
-              <div>
-                <div
-                  className="font-bold leading-none"
-                  style={{ fontSize: 34, color: "var(--m-ink)", letterSpacing: "-0.03em", fontFamily: "var(--m-font-display)", fontFeatureSettings: '"tnum" 1' }}
-                >
-                  {formatClock(now)}
-                </div>
-                <div className="mt-1.5 text-[13px]" style={{ color: "var(--m-ink3)" }}>{formatHeaderDate(now)}</div>
-              </div>
-              <div className="flex gap-2">
-                {[
-                  { href: "/life-path", label: "人生主线", Icon: Compass },
-                  { href: "/review", label: "复盘", Icon: Sparkles },
-                ].map(({ href, label, Icon }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-label={label}
-                    className="flex items-center justify-center"
-                    style={{
-                      width: 42,
-                      height: 42,
-                      borderRadius: 14,
-                      background: "var(--m-base-light)",
-                      border: "1px solid rgba(139,94,60,0.12)",
-                      boxShadow: "var(--m-shadow-out)",
-                      color: "var(--m-accent)",
-                    }}
+            <header className={glassMobile ? "glass-home-heading" : undefined}>
+              {glassMobile && <h1 lang="en">{getGlassGreeting(now)}</h1>}
+              <div className={glassMobile ? "glass-home-meta" : "flex items-start justify-between pt-1"}>
+                <div>
+                  {!glassMobile && <div
+                    className="font-bold leading-none"
+                    style={{ fontSize: 34, color: "var(--m-ink)", letterSpacing: "-0.03em", fontFamily: "var(--m-font-display)", fontFeatureSettings: '"tnum" 1' }}
                   >
-                    <Icon size={18} />
-                  </Link>
-                ))}
+                    {formatClock(now)}
+                  </div>}
+                  <div className="mt-1.5 text-[13px]" style={{ color: "var(--m-ink3)" }}>{formatHeaderDate(now)}</div>
+                </div>
+                <div className="flex gap-2">
+                  {[
+                    { href: "/life-path", label: "人生主线", Icon: Compass },
+                    { href: "/review", label: "复盘", Icon: Sparkles },
+                  ].map(({ href, label, Icon }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      aria-label={label}
+                      className="flex items-center justify-center"
+                      style={{
+                        width: 42,
+                        height: 42,
+                        borderRadius: 14,
+                        background: "var(--m-base-light)",
+                        border: "1px solid rgba(139,94,60,0.12)",
+                        boxShadow: "var(--m-shadow-out)",
+                        color: "var(--m-accent)",
+                      }}
+                    >
+                      <Icon size={18} />
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
+            </header>
 
             {/* ─ Greeting ─ */}
             {glassMobile ? (
               <>
-                <section className="glass-home-welcome" aria-labelledby="glass-home-greeting">
-                  <h1 id="glass-home-greeting">{getGreeting(now)}</h1>
-                  <p>今天的心情，留在这一页。</p>
-                  <Link href="/daily-log" className="glass-home-entry">
-                    <NotebookPen size={16} aria-hidden="true" />
-                    {logs.some((log) => log.date === today) ? "查看今天的日记" : "写今天的日记"}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </section>
+                <GlassHomeStats logs={logs} weeklyLogs={weeklyLogs} today={today} />
                 <ReadingResumeCard />
-                <GlassHomeStats logs={logs} weeklyLogs={weeklyLogs} streak={streak} today={today} />
               </>
             ) : (
               <div

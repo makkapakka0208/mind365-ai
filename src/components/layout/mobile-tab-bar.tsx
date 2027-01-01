@@ -52,13 +52,15 @@ export function MobileTabBar() {
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = isActive(tab.href);
+        const central = tint === "glass" && tab.href === record.href;
 
         return (
-          <Link aria-current={active ? "page" : undefined} className={active ? "active" : ""} href={tab.href} key={tab.href}>
-            <span className="m-tab-icon">
+          <Link aria-current={active ? "page" : undefined} aria-label={central ? tab.label : undefined}
+            className={active ? "active" : ""} data-central={central || undefined} href={tab.href} key={tab.href}>
+            <span className="m-tab-icon" aria-hidden="true">
               <Icon size={18} />
             </span>
-            <span className="m-tab-label">{tab.label}</span>
+            {!central && <span className="m-tab-label">{tab.label}</span>}
           </Link>
         );
       })}
