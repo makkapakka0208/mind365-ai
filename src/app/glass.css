@@ -171,6 +171,10 @@ html[data-tint="glass"] .home-greeting-particles {
   }
 
   html[data-tint="glass"] .glass-home-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
     padding: 1px 2px 0;
   }
 
@@ -182,8 +186,6 @@ html[data-tint="glass"] .home-greeting-particles {
   html[data-tint="glass"] .glass-home-meta {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
   }
 
   .glass-mood-row {

@@ -1006,15 +1006,17 @@ export default function HomePage() {
             <header className={glassMobile ? "glass-home-heading" : undefined}>
               {glassMobile && <h1 lang="en">{getGlassGreeting(now)}</h1>}
               <div className={glassMobile ? "glass-home-meta" : "flex items-start justify-between pt-1"}>
-                <div>
-                  {!glassMobile && <div
-                    className="font-bold leading-none"
-                    style={{ fontSize: 34, color: "var(--m-ink)", letterSpacing: "-0.03em", fontFamily: "var(--m-font-display)", fontFeatureSettings: '"tnum" 1' }}
-                  >
-                    {formatClock(now)}
-                  </div>}
-                  <div className="mt-1.5 text-[13px]" style={{ color: "var(--m-ink3)" }}>{formatHeaderDate(now)}</div>
-                </div>
+                {!glassMobile && (
+                  <div>
+                    <div
+                      className="font-bold leading-none"
+                      style={{ fontSize: 34, color: "var(--m-ink)", letterSpacing: "-0.03em", fontFamily: "var(--m-font-display)", fontFeatureSettings: '"tnum" 1' }}
+                    >
+                      {formatClock(now)}
+                    </div>
+                    <div className="mt-1.5 text-[13px]" style={{ color: "var(--m-ink3)" }}>{formatHeaderDate(now)}</div>
+                  </div>
+                )}
                 <div className="flex gap-2">
                   {[
                     { href: "/life-path", label: "人生主线", Icon: Compass },
