@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn, Settings2 } from "lucide-react";
+import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -67,7 +67,6 @@ export function AppShell({ children }: AppShellProps) {
     >
       <div className="shell-frame mx-auto flex h-full w-full max-w-[1500px]">
 
-        {/* Existing sidebar becomes a header in the rain-night theme. */}
         <aside
           aria-label="主导航"
           className="shell-chrome hidden h-full shrink-0 flex-col md:flex"
@@ -176,10 +175,7 @@ export function AppShell({ children }: AppShellProps) {
               </Link>
             )}
 
-            <div className="shell-smart"><SmartActionCard /></div>
-            <Link href="/settings#appearance" className="shell-appearance" aria-label="外观设置">
-              <Settings2 size={19} aria-hidden="true" />
-            </Link>
+            <SmartActionCard />
           </div>
         </aside>
 

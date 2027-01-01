@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -14,9 +15,11 @@ import { FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "r
 
 import { CombinedTrendChart } from "@/components/charts/combined-trend-chart";
 import { DiaryBookModalPortal, FeaturedBookPreview } from "@/components/dashboard/featured-book-preview";
+import { GlassHomeStats } from "@/components/dashboard/glass-home-stats";
 import { HomeTodoCard } from "@/components/dashboard/home-todo-card";
 import { getYearStats, TimeHero, YearDial } from "@/components/dashboard/time-hero";
 import { TodaySection } from "@/components/dashboard/today-section";
+import { ReadingResumeCard } from "@/components/library/reading-sync-section";
 import { RestPlanHomeCard } from "@/components/rest-plan/rest-plan-board";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
@@ -47,6 +50,7 @@ import {
 import { saveTimeEntry } from "@/lib/storage";
 import { isReviewDone } from "@/lib/review-reflection";
 import { useDailyLogsStore, useQuotesStore, useReviewReportsStore, useTimeEntriesStore } from "@/lib/storage-store";
+import { useGlassMobile } from "@/lib/theme-colors";
 import type { DailyLog, Quote, TimeEntry } from "@/types";
 import type { LucideIcon } from "lucide-react";
 
@@ -902,6 +906,7 @@ function V5HeroPanel({ now, greeting, reviewBadge, dailyQuote }: V5HeroPanelProp
 const noopSubscribe = () => () => {};
 
 export default function HomePage() {
+  const glassMobile = useGlassMobile();
   const logs = useDailyLogsStore();
   const quotes = useQuotesStore();
   const timeEntries = useTimeEntriesStore();
@@ -910,6 +915,7 @@ export default function HomePage() {
   const [timeDialogType, setTimeDialogType] = useState<TimeEntry["type"] | null>(null);
   const [diaryModalId, setDiaryModalId] = useState<string | null>(null);
   const { weeklyStudyTarget, weeklyReadingTarget } = useWeeklyTargets();
+  const today = toISODate(now);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60000);
@@ -1028,12 +1034,28 @@ export default function HomePage() {
             </div>
 
             {/* ─ Greeting ─ */}
-            <div
-              className="home-mobile-greeting px-0.5"
-              style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--m-ink)", lineHeight: 1.05, fontFamily: SERIF }}
-            >
-              {getGreeting(now)}
-            </div>
+            {glassMobile ? (
+              <>
+                <section className="glass-home-welcome" aria-labelledby="glass-home-greeting">
+                  <h1 id="glass-home-greeting">{getGreeting(now)}</h1>
+                  <p>今天的心情，留在这一页。</p>
+                  <Link href="/daily-log" className="glass-home-entry">
+                    <NotebookPen size={16} aria-hidden="true" />
+                    {logs.some((log) => log.date === today) ? "查看今天的日记" : "写今天的日记"}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </section>
+                <ReadingResumeCard />
+                <GlassHomeStats logs={logs} weeklyLogs={weeklyLogs} streak={streak} today={today} />
+              </>
+            ) : (
+              <div
+                className="px-0.5"
+                style={{ fontSize: 38, fontWeight: 600, letterSpacing: "-0.03em", color: "var(--m-ink)", lineHeight: 1.05, fontFamily: SERIF }}
+              >
+                {getGreeting(now)}
+              </div>
+            )}
 
             {/* ─ 今天：记录状态 / 习惯打卡 / 最近的你 / 正在发生 / 那年今日（与桌面端同一个板块） ─ */}
             <TodaySection onOpenLog={setDiaryModalId} />
@@ -1043,12 +1065,13 @@ export default function HomePage() {
             <HomePendulumCard />
 
             {/* ─ Todo quick card ─ */}
-            <HomeTodoCard />
+            <HomeTodoCard glass={glassMobile} />
           </div>
 
           {/* 4 stat cards — mirrors the desktop dashboard row, stacked 2×2 on mobile */}
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <DashboardCard
+            {!glassMobile && <>
+              <DashboardCard
               action={
                 streak === 0 ? (
                   <Link className="text-sm font-medium" href="/record" style={{ color: "var(--m-accent)" }}>
@@ -1064,9 +1087,9 @@ export default function HomePage() {
               value={String(streak)}
             >
               <HeatmapMini logs={logs} />
-            </DashboardCard>
+              </DashboardCard>
 
-            <DashboardCard
+              <DashboardCard
               action={
                 weeklySummary.entries === 0 ? (
                   <Link className="text-sm font-medium" href="/record" style={{ color: "var(--m-accent)" }}>
@@ -1082,7 +1105,8 @@ export default function HomePage() {
               value={weeklySummary.entries ? weeklySummary.averageMood.toFixed(1) : "--"}
             >
               <MoodSparkline values={moodSeries} />
-            </DashboardCard>
+              </DashboardCard>
+            </>}
 
             <DashboardCard
               action={

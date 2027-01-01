@@ -15,18 +15,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 16px clamp(13px, 3vw, 25px) 8px;
+  padding: 8px clamp(13px, 3vw, 25px) 4px;
 }
 
-.wordmark {
-  font: italic 500 clamp(32px, 5vw, 48px)/1 "Bodoni Moda", Georgia, serif;
-  letter-spacing: -.035em;
-}
-
-.subtitle {
-  margin-top: 4px;
-  color: var(--v5-ink3);
-  font-size: 12px;
+.sectionTitle {
+  color: var(--v5-ink2);
+  font: 600 14px/1.3 var(--v5-sans);
 }
 
 .refresh {
@@ -156,6 +150,35 @@
   text-decoration: none;
 }
 
+.secondaryLink {
+  display: inline-block;
+  margin: 5px 0 0 7px;
+  color: var(--v5-accent);
+  font-size: 11px;
+  text-decoration: underline;
+}
+
+.resumeCard {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 11px;
+  border: 1px solid var(--v5-rule);
+  border-radius: 17px;
+  background: linear-gradient(127deg, var(--m-paper-hi), var(--m-paper-lo));
+  box-shadow: var(--v5-sh-1);
+}
+
+.resumeTitle {
+  font: 700 16px/1.4 var(--v5-serif);
+  overflow-wrap: anywhere;
+}
+
+.resumeCard > svg {
+  color: var(--v5-accent);
+}
+
 .cover {
   position: relative;
   display: grid;
@@ -231,7 +254,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.section progress {
+:is(.section, .resume) progress {
   display: block;
   width: 100%;
   height: 5px;
@@ -243,15 +266,15 @@
   accent-color: var(--v5-accent);
 }
 
-.section progress::-webkit-progress-bar {
+:is(.section, .resume) progress::-webkit-progress-bar {
   background: transparent;
 }
 
-.section progress::-webkit-progress-value {
+:is(.section, .resume) progress::-webkit-progress-value {
   background: var(--v5-accent);
 }
 
-.section progress::-moz-progress-bar {
+:is(.section, .resume) progress::-moz-progress-bar {
   background: var(--v5-accent);
 }
 

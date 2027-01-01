@@ -31,7 +31,7 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { QuoteImageImport, RecognizedPicker, type RecognizedQuote } from "@/components/quotes/quote-image-import";
 
@@ -58,6 +58,7 @@ import {
 } from "@/lib/quote-classify";
 import { deleteNote, deleteQuote, refreshNotes, refreshQuotes, saveNote, saveQuote, updateQuote } from "@/lib/storage";
 import { useNotesStore, useQuotesStore } from "@/lib/storage-store";
+import { useGlassMobile } from "@/lib/theme-colors";
 import type { Note, Quote } from "@/types";
 
 type Tab = "shelf" | "archive" | "quotes" | "notes";
@@ -3254,8 +3255,16 @@ function ReadingNotebookSection() {
   );
 }
 
+function subscribeBookshelfLink(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
+
 export default function LibraryPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("quotes");
+  const glassMobile = useGlassMobile();
+  const openBookshelf = useSyncExternalStore(subscribeBookshelfLink, () => window.location.hash === "#bookshelf", () => false);
+  const [chosenTab, setActiveTab] = useState<Tab | null>(null);
+  const activeTab = chosenTab ?? (openBookshelf ? "shelf" : "quotes");
   const [scrollToId, setScrollToId] = useState<string | null>(null);
   const [quoteModalId, setQuoteModalId] = useState<string | null>(null);
   const [quoteModalKey, setQuoteModalKey] = useState(0);
@@ -3296,14 +3305,16 @@ export default function LibraryPage() {
 
       <PageTransition className="space-y-6">
         {/* Mobile keeps the old PageTitle header */}
-        <div className="md:hidden">
+        <div className="mobile-library-heading md:hidden">
           <PageTitle
-            description="把值得反复回看的句子和阅读笔记，收进同一座灵感书库里。"
-            eyebrow="灵感书库"
+            description={glassMobile ? undefined : "把值得反复回看的句子和阅读笔记，收进同一座灵感书库里。"}
+            eyebrow={glassMobile ? undefined : "灵感书库"}
             icon={Lightbulb}
             title="灵感书库"
           />
         </div>
+
+        {glassMobile && <ReadingSyncSection />}
 
         <TabBar active={activeTab} onChange={(t) => { setActiveTab(t); setScrollToId(null); }} />
 
@@ -3314,8 +3325,8 @@ export default function LibraryPage() {
         {activeTab === "notes" && <ReadingNotebookSection />}
         {activeTab === "shelf" && (
           <>
-            <ReadingSyncSection />
-            <Bookshelf quotes={quotes} />
+            {!glassMobile && <ReadingSyncSection />}
+            <div id="bookshelf"><Bookshelf quotes={quotes} /></div>
           </>
         )}
       </PageTransition>

@@ -7,11 +7,35 @@
   src: url("/fonts/bodoni-moda-latin-500-italic.woff2") format("woff2");
 }
 
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 300 400;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-600-normal.woff2") format("woff2");
+}
+
 .shell-viewport {
   height: calc(100dvh - env(safe-area-inset-top, 0px));
 }
 
-.shell-appearance {
+.glass-diary-week {
   display: none;
 }
 
@@ -102,7 +126,7 @@ html[data-tint="glass"] .glass-small-button {
   font-weight: 600;
 }
 
-html[data-tint="glass"] :is(.shell-appearance, .glass-small-button):hover {
+html[data-tint="glass"] .glass-small-button:hover {
   background: var(--v5-accent-bg);
 }
 
@@ -125,71 +149,443 @@ html[data-tint="glass"] .home-greeting-particles {
 }
 
 @media (max-width: 767px) {
-  html[data-tint="glass"] :is(.shell-nav, .shell-smart) {
-    display: none;
+  html[data-tint="glass"] {
+    --v5-serif: "Cormorant Garamond", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+    --v5-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --glass-display: "Bodoni Moda", "Bodoni 72", Didot, var(--v5-serif);
+    --m-font-serif: var(--v5-serif);
+    --m-font-display: var(--v5-serif);
+    --font-sans: var(--v5-sans);
+    --glass-default-photo: url("/textures/rain-night-sea.jpg");
   }
 
-  html[data-tint="glass"] .shell-frame {
-    flex-direction: column;
-    max-width: none;
+  html[data-tint="glass"] body {
+    font-family: var(--v5-sans);
   }
 
-  html[data-tint="glass"] .shell-chrome {
-    z-index: 10;
+  html[data-tint="glass"] .shell-viewport {
+    background:
+      linear-gradient(155deg, rgba(31, 24, 42, .88), rgba(22, 35, 54, .72) 59%, rgba(19, 26, 45, .93)),
+      var(--glass-photo, var(--glass-default-photo)) 57% center / cover no-repeat,
+      var(--rain-base);
+  }
+
+  html[data-tint="glass"] .glass-home-welcome {
+    padding: 22px 20px 21px;
+    border: 1px solid rgba(234, 211, 242, .34);
+    border-radius: 23px;
+    background:
+      linear-gradient(97deg, rgba(42, 36, 61, .97), rgba(65, 56, 87, .77) 54%, rgba(74, 93, 126, .38)),
+      var(--glass-photo, var(--glass-default-photo)) 55% 42% / cover no-repeat;
+    box-shadow: var(--v5-sh-3);
+  }
+
+  html[data-tint="glass"] .glass-home-welcome h1 {
+    font: italic 500 36px / 1.25 var(--glass-display);
+    letter-spacing: -.01em;
+  }
+
+  html[data-tint="glass"] .glass-home-welcome p {
+    margin-top: 9px;
+    color: var(--v5-ink2);
+    font: 15px / 1.5 var(--v5-serif);
+  }
+
+  html[data-tint="glass"] .glass-home-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    margin-top: 18px;
+    padding: 8px 13px;
+    border: 1px solid var(--v5-rule);
+    border-radius: 999px;
+    background: linear-gradient(125deg, #f1d9e8, #deb6cf);
+    color: var(--v5-accent-fill-ink);
+    font: 700 13px / 1.4 var(--v5-sans);
+  }
+
+  .glass-mood-card,
+  .glass-streak-card {
+    padding: 14px 13px;
+    border: 1px solid var(--v5-rule);
+    border-radius: 20px;
+    background: linear-gradient(127deg, rgba(114, 111, 139, .68), rgba(73, 89, 118, .70));
+    box-shadow: var(--v5-sh-2);
+    -webkit-backdrop-filter: blur(15px) saturate(125%);
+    backdrop-filter: blur(15px) saturate(125%);
+  }
+
+  .glass-mood-card {
     display: grid;
-    width: 100% !important;
-    height: auto;
-    min-height: 58px;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    row-gap: 5px;
-    padding: 8px 16px 7px !important;
-    background: linear-gradient(115deg, rgba(95, 89, 105, .75), rgba(63, 69, 87, .77)) !important;
-    border-bottom: 1px solid var(--v5-rule);
-    box-shadow: var(--v5-sh-1);
-    -webkit-backdrop-filter: blur(18px) saturate(130%);
-    backdrop-filter: blur(18px) saturate(130%);
+    align-items: start;
+    gap: 3px 6px;
   }
 
-  html[data-tint="glass"] .shell-brand {
-    padding: 4px 0 7px !important;
-    width: fit-content;
-    text-decoration: none;
+  :is(.glass-mood-card, .glass-streak-card) h2 {
+    font: 700 17px / 1.3 var(--v5-serif);
   }
 
-  html[data-tint="glass"] :is(.shell-logo-mark, .shell-logo-sub, .shell-spacer) {
-    display: none;
+  .glass-mood-card > h2 {
+    margin-top: 9px;
   }
 
-  html[data-tint="glass"] .shell-logo-text {
-    display: block;
-    font: italic 500 clamp(30px, 4vw, 43px)/1.05 "Bodoni Moda", Georgia, serif !important;
-    letter-spacing: -.045em !important;
-  }
-
-  html[data-tint="glass"] .shell-tools {
+  .glass-mood-faces {
     display: flex;
-    grid-area: 1 / 2;
+    gap: clamp(5px, 2vw, 10px);
+    margin: 0;
+    text-align: center;
+  }
+
+  .glass-mood-faces dt {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    color: var(--v5-ink2);
+    font: 500 11px / 1.35 var(--v5-sans);
+  }
+
+  .glass-mood-faces dd,
+  .glass-mood-empty {
+    margin: 0;
+    color: var(--v5-ink3);
+    font: 11px / 1.5 var(--v5-sans);
+  }
+
+  .glass-mood-empty {
+    grid-column: 1 / -1;
+  }
+
+  .glass-face {
+    position: relative;
+    display: block;
+    width: 45px;
+    height: 45px;
+    border: 1px solid rgba(var(--v5-accent-rgb), .26);
+    border-radius: 50%;
+    background: rgba(var(--v5-accent-rgb), .15);
+    color: var(--v5-accent);
+  }
+
+  .glass-face::before,
+  .glass-face::after {
+    position: absolute;
+    top: 16px;
+    left: 14px;
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 12px 0 currentColor;
+    content: "";
+  }
+
+  .glass-face::after {
+    top: 23px;
+    left: 9px;
+    width: 6px;
+    height: 3px;
+    color: #df9fc5;
+    box-shadow: 19px 0 currentColor;
+    opacity: .8;
+  }
+
+  .glass-face-mouth {
+    position: absolute;
+    top: 21px;
+    left: 16px;
+    width: 11px;
+    height: 7px;
+    border: 1.6px solid currentColor;
+    border-top: 0;
+    border-radius: 0 0 9px 9px;
+  }
+
+  .glass-face-calm::before {
+    height: 2px;
+    width: 5px;
+    left: 12px;
+    box-shadow: 14px 0 currentColor;
+  }
+
+  .glass-face-calm .glass-face-mouth {
+    top: 24px;
+    left: 18px;
+    width: 7px;
+    height: 0;
+    border: 0;
+    border-bottom: 2px solid currentColor;
+  }
+
+  .glass-face-low .glass-face-mouth {
+    top: 24px;
+    transform: rotate(180deg);
+  }
+
+  .glass-face-low::after {
+    top: 21px;
+    left: 28px;
+    width: 3px;
+    height: 5px;
+    color: var(--v5-secondary-fill);
+    box-shadow: none;
+  }
+
+  .glass-streak-card > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px 8px;
+  }
+
+  .glass-streak-card > header p {
+    color: var(--v5-ink2);
+    font: 500 13px / 1.5 var(--v5-sans);
+  }
+
+  .glass-streak-card > header strong {
+    color: var(--v5-accent);
+    font: italic 500 30px / 1 var(--glass-display);
+  }
+
+  .streak-month {
+    padding: 9px;
+    border: 1px solid var(--v5-rule);
+    border-radius: 17px;
+    background:
+      radial-gradient(circle, rgba(var(--v5-accent-rgb), .15) .9px, transparent 1.2px) center / 13px 13px,
+      rgba(42, 42, 63, .5);
+  }
+
+  .streak-month-heading {
+    display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 9px;
+    gap: 2px;
   }
 
-  html[data-tint="glass"] .shell-sign-in {
-    margin-bottom: 0;
-    border-color: var(--v5-rule) !important;
-    background: var(--v5-accent-bg) !important;
-  }
-
-  html[data-tint="glass"] .shell-appearance {
-    display: inline-grid;
-    width: 42px;
+  .streak-month-heading button {
+    display: grid;
+    width: 34px;
     height: 42px;
     place-items: center;
-    border: 1px solid var(--v5-rule);
-    border-radius: 50%;
-    background: rgba(var(--v5-ink-rgb), .08);
+    flex: none;
+    border: 0;
     color: var(--v5-accent);
+  }
+
+  .streak-month-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font: italic 500 clamp(23px, 7vw, 31px) / 1.1 var(--glass-display);
+  }
+
+  .streak-month-year {
+    color: var(--v5-ink3);
+    font: 600 12px var(--v5-serif);
+  }
+
+  .streak-month-moon {
+    margin-left: auto;
+    margin-right: 6px;
+    color: var(--v5-accent);
+    flex: none;
+  }
+
+  .streak-month-weekdays,
+  .streak-month-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+  }
+
+  .streak-month-weekdays {
+    margin: 6px 1px 0;
+    padding: 8px 0 2px;
+    border-top: 1px solid var(--v5-rule);
+    font: 600 12px / 1.3 var(--v5-serif);
+  }
+
+  .streak-month-day {
+    display: grid;
+    min-height: 40px;
+    place-items: center;
+    color: var(--v5-ink2);
+    font: 600 17px / 1 var(--v5-serif);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .streak-month-day span {
+    position: relative;
+    display: grid;
+    width: min(33px, 100%);
+    height: 33px;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .streak-month-day[data-recorded] span {
+    background: var(--v5-accent-bg);
+    color: var(--v5-accent-deep);
+  }
+
+  .streak-month-day[data-recorded] span::after {
+    position: absolute;
+    bottom: 3px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+  }
+
+  .streak-month-day[aria-current="date"] span {
+    background: var(--v5-accent-fill);
+    color: var(--v5-accent-fill-ink);
+  }
+
+  .streak-month-day:disabled {
+    opacity: .48;
+  }
+
+  .glass-todo-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 155px;
+    background: rgba(106, 112, 137, .24) !important;
+    border-color: var(--v5-rule-strong) !important;
+    box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+    -webkit-backdrop-filter: blur(7px) saturate(112%);
+    backdrop-filter: blur(7px) saturate(112%);
+  }
+
+  .glass-todo-card::before {
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 42px;
+    height: 13px;
+    border: 1px solid var(--v5-rule);
+    border-radius: 3px;
+    background: var(--v5-accent-bg);
+    transform: translateX(-50%) rotate(-2deg);
+    pointer-events: none;
+    content: "";
+  }
+
+  .glass-todo-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--v5-rule);
+    color: var(--v5-accent);
+    font: italic 500 30px / 1.15 var(--glass-display);
+  }
+
+  .glass-todo-empty {
+    display: grid;
+    width: 100%;
+    min-height: 62px;
+    place-items: center;
+    color: var(--v5-ink2);
+    font: italic 500 15px / 1.45 var(--v5-serif);
+  }
+
+  html[data-tint="glass"] .mobile-library-heading > div {
+    margin-bottom: 0;
+  }
+
+  html[data-tint="glass"] .mobile-library-heading h2 {
+    font-family: var(--v5-serif);
+  }
+
+  html[data-tint="glass"] .daily-log-masthead {
+    padding-bottom: 13px;
+  }
+
+  html[data-tint="glass"] .daily-log-masthead-title {
+    font: 700 32px / 1.3 var(--v5-serif);
+  }
+
+  html[data-tint="glass"] .daily-log-masthead-sub {
+    font-family: var(--v5-serif);
+  }
+
+  html[data-tint="glass"] .glass-diary-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    margin-block: 0 14px;
+    padding: 5px;
+    border: 1px solid var(--v5-rule);
+    border-radius: 17px;
+    background: var(--v5-card);
+    box-shadow: var(--v5-sh-1);
+  }
+
+  html[data-tint="glass"] .glass-diary-week button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+    position: relative;
+    min-height: 53px;
+    min-width: 0;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: var(--v5-ink2);
+    font: 12px / 1.25 var(--v5-sans);
+  }
+
+  html[data-tint="glass"] .glass-diary-week button strong {
+    font-size: 15px;
+  }
+
+  html[data-tint="glass"] .glass-diary-week button[aria-pressed="true"] {
+    background: var(--v5-accent-fill);
+    color: var(--v5-accent-fill-ink);
+  }
+
+  html[data-tint="glass"] .glass-diary-week button[data-recorded]::after {
+    position: absolute;
+    bottom: 4px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+  }
+
+  html[data-tint="glass"] .daily-log-paper {
+    padding: 15px;
+  }
+
+  html[data-tint="glass"] .daily-log-paper-header {
+    margin-bottom: 16px;
+  }
+
+  html[data-tint="glass"] .daily-log-paper-header h2 {
+    margin-top: 4px;
+    font-size: 21px;
+  }
+
+  html[data-tint="glass"] .daily-log-save {
+    font-family: var(--v5-sans) !important;
+  }
+
+  html[data-tint="glass"] .daily-log-textarea {
+    min-height: 148px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background:
+      repeating-linear-gradient(transparent 0 27px, var(--v5-rule) 27px 28px) 0 9px,
+      var(--m-paper-soft);
+    font: 16px / 28px var(--v5-serif);
   }
 
   html[data-tint="glass"] .library-tabs {
@@ -225,10 +621,6 @@ html[data-tint="glass"] .home-greeting-particles {
     border-radius: 999px;
     background: currentColor;
     content: "";
-  }
-
-  html[data-tint="glass"] .home-mobile-greeting {
-    font-size: 32px !important;
   }
 
   html[data-tint="glass"] .m-tab-bar {

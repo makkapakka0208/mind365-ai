@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Moon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { getTodayISODate, parseISODate, toISODate } from "@/lib/date";
@@ -72,12 +72,14 @@ interface MonthCalendarThumbProps {
   logs: DailyLog[];
   viewingDate: string;
   onPick: (date: string) => void;
+  fullMonth?: boolean;
 }
 
 export function MonthCalendarThumb({
   logs,
   viewingDate,
   onPick,
+  fullMonth = false,
 }: MonthCalendarThumbProps) {
   const todayIso = getTodayISODate();
   const today = parseISODate(todayIso);
@@ -95,12 +97,9 @@ export function MonthCalendarThumb({
     return m;
   }, [logs]);
 
-  const cells = useMemo(
-    () => buildMonthGrid(cursor.year, cursor.month, viewingDate, todayIso, moodByDate),
-    [cursor.year, cursor.month, viewingDate, todayIso, moodByDate],
-  );
+  const cells = buildMonthGrid(cursor.year, cursor.month, viewingDate, todayIso, moodByDate);
 
-  const currentWeekCells = useMemo(() => {
+  function getCurrentWeekCells() {
     const viewingInCursor =
       viewingDateObj.getFullYear() === cursor.year &&
       viewingDateObj.getMonth() + 1 === cursor.month;
@@ -129,7 +128,7 @@ export function MonthCalendarThumb({
       });
     }
     return weekCells;
-  }, [cells, cursor.month, cursor.year, moodByDate, todayIso, viewingDate, viewingDateObj]);
+  }
 
   const canGoNextMonth =
     cursor.year < today.getFullYear() ||
@@ -151,8 +150,9 @@ export function MonthCalendarThumb({
   };
 
   return (
-    <div className="daily-log-calendar">
-      <div className="flex items-start justify-between">
+    <div className={fullMonth ? "streak-month" : "daily-log-calendar"} role={fullMonth ? "group" : undefined}
+      aria-label={fullMonth ? "连续记录日历" : undefined}>
+      <div className={fullMonth ? "streak-month-heading" : "flex items-start justify-between"}>
         <button
           aria-label="上一个月"
           className="daily-log-calendar-arrow"
@@ -162,14 +162,21 @@ export function MonthCalendarThumb({
           <ChevronLeft size={18} />
         </button>
 
-        <div className="text-center">
-          <div className="text-[24px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v5-ink)" }}>
-            {cursor.year} 年 {cursor.month} 月
+        {fullMonth ? (
+          <div className="streak-month-name" aria-live="polite">
+            <span>{MONTH_EN[cursor.month - 1]}</span>
+            <span className="streak-month-year">{cursor.year}</span>
           </div>
-          <div className="mt-1 text-xs italic" style={{ color: "var(--v5-ink3)" }}>
-            {MONTH_EN[cursor.month - 1]}, {canGoNextMonth ? "remembered" : "in passing"}
+        ) : (
+          <div className="text-center">
+            <div className="text-[24px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v5-ink)" }}>
+              {cursor.year} 年 {cursor.month} 月
+            </div>
+            <div className="mt-1 text-xs italic" style={{ color: "var(--v5-ink3)" }}>
+              {MONTH_EN[cursor.month - 1]}, {canGoNextMonth ? "remembered" : "in passing"}
+            </div>
           </div>
-        </div>
+        )}
 
         <button
           aria-label="下一个月"
@@ -180,23 +187,24 @@ export function MonthCalendarThumb({
         >
           <ChevronRight size={18} />
         </button>
+        {fullMonth && <Moon className="streak-month-moon" size={20} aria-hidden="true" />}
       </div>
 
-      <div className="mt-7 grid grid-cols-7 gap-2 text-center text-xs font-medium" style={{ color: "var(--v5-ink3)" }}>
+      <div className={fullMonth ? "streak-month-weekdays" : "mt-7 grid grid-cols-7 gap-2 text-center text-xs font-medium"} style={{ color: "var(--v5-ink3)" }}>
         {WEEKDAYS.map((w) => (
           <div key={w}>{w}</div>
         ))}
       </div>
 
-      <div className="mt-3 hidden grid-cols-7 gap-2 md:grid">
+      <div className={fullMonth ? "streak-month-days" : "mt-3 hidden grid-cols-7 gap-2 md:grid"}>
         {cells.map((cell, i) => (
-          <CalendarCell cell={cell} key={`m-${i}`} onPick={onPick} />
+          <CalendarCell cell={cell} key={`m-${i}`} onPick={onPick} fullMonth={fullMonth} />
         ))}
       </div>
 
-      <div className="md:hidden">
+      {!fullMonth && <div className="md:hidden">
         <div className="mt-3 grid grid-cols-7 gap-2">
-          {(mobileExpanded ? cells : currentWeekCells).map((cell, i) => (
+          {(mobileExpanded ? cells : getCurrentWeekCells()).map((cell, i) => (
             <CalendarCell cell={cell} key={`mob-${i}`} onPick={onPick} />
           ))}
         </div>
@@ -210,7 +218,7 @@ export function MonthCalendarThumb({
             {mobileExpanded ? "收起" : "展开整月"}
           </button>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -218,9 +226,11 @@ export function MonthCalendarThumb({
 function CalendarCell({
   cell,
   onPick,
+  fullMonth = false,
 }: {
   cell: Cell;
   onPick: (date: string) => void;
+  fullMonth?: boolean;
 }) {
   if (cell.kind === "blank") {
     return <div className="aspect-square" />;
@@ -228,6 +238,22 @@ function CalendarCell({
 
   const { date, day, isFuture, isViewing, mood } = cell;
   const hasMood = mood !== null;
+
+  if (fullMonth) {
+    return (
+      <button
+        aria-current={cell.isToday ? "date" : undefined}
+        aria-label={`查看 ${date}${hasMood ? "，有记录" : ""}`}
+        className="streak-month-day"
+        data-recorded={hasMood || undefined}
+        disabled={isFuture}
+        onClick={() => onPick(date)}
+        type="button"
+      >
+        <span>{day}</span>
+      </button>
+    );
+  }
 
   return (
     <button

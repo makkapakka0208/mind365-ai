@@ -11,7 +11,7 @@ import { ImageUploader } from "@/components/ui/image-uploader";
 import { PageTransition, StaggerItem } from "@/components/ui/page-transition";
 import { Textarea } from "@/components/ui/textarea";
 import { sortLogsByDate } from "@/lib/analytics";
-import { getTodayISODate } from "@/lib/date";
+import { getTodayISODate, getWeekRange, parseISODate, toISODate } from "@/lib/date";
 import { isBase64DataUrl, migrateBase64Images } from "@/lib/image-storage";
 import {
   calculateAlignmentScore,
@@ -161,7 +161,9 @@ export default function DailyLogPage() {
 function DailyLogInner() {
   const todayIso = getTodayISODate();
   const searchParams = useSearchParams();
-  const initialDate = searchParams.get("date") || todayIso;
+  const requestedDate = searchParams.get("date");
+  const initialDate = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
+    && toISODate(parseISODate(requestedDate)) === requestedDate ? requestedDate : todayIso;
   const allLogs = useDailyLogsStore();
   const timeEntries = useTimeEntriesStore();
   const logs = sortLogsByDate(allLogs, "desc");
@@ -198,6 +200,13 @@ function DailyLogInner() {
     setViewingDate(date);
   };
   const isFuture = viewingDate > todayIso;
+  const weekStart = getWeekRange(parseISODate(viewingDate)).start;
+  const journalWeek = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(weekStart);
+    date.setDate(date.getDate() + index);
+    return { date: toISODate(date), day: date.getDate(), weekday: "日一二三四五六"[date.getDay()] };
+  });
+  const recordedDays = new Set(allLogs.map((log) => log.date));
   const masthead = useMemo(() => {
     const [y, m, d] = viewingDate.split("-").map(Number);
     const sameYear = y === Number(todayIso.slice(0, 4));
@@ -309,11 +318,29 @@ function DailyLogInner() {
           </p>
         </header>
 
+        <div className="glass-diary-week" role="group" aria-label="选择记录日期">
+          {journalWeek.map(({ date, day, weekday }) => (
+            <button
+              key={date}
+              type="button"
+              aria-label={`${date}，周${weekday}${recordedDays.has(date) ? "，有记录" : ""}`}
+              aria-pressed={date === viewingDate}
+              aria-current={date === todayIso ? "date" : undefined}
+              data-recorded={recordedDays.has(date) || undefined}
+              disabled={isSaving}
+              onClick={() => void pickDate(date)}
+            >
+              <span>{weekday}</span>
+              <strong>{day}</strong>
+            </button>
+          ))}
+        </div>
+
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_540px]">
           <StaggerItem index={0}>
             <form className="daily-log-paper" id="journal-form" onSubmit={onSubmit}>
               {draftStatus && <p className="mb-3 text-sm" role="status">{draftStatus}</p>}
-              <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
+              <div className="daily-log-paper-header mb-7 flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="v5-eyebrow">WRITING SPACE</p>
                   <h2 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.02em]" style={{ color: "var(--v5-ink)" }}>
@@ -321,7 +348,7 @@ function DailyLogInner() {
                   </h2>
                 </div>
                 <Button
-                  className="rounded-full px-7"
+                  className="daily-log-save rounded-full px-7"
                   disabled={isSaving || isFuture}
                   size="lg"
                   type="submit"
@@ -347,6 +374,7 @@ function DailyLogInner() {
                     return (
                       <button
                         className="daily-log-mood"
+                        aria-pressed={selected}
                         key={item.value}
                         onClick={() => setMood(item.value)}
                         style={{

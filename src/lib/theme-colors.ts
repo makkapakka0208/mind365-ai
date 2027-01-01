@@ -30,6 +30,19 @@ export function useThemeTint(): string {
   return useSyncExternalStore(subscribe, readTint, () => "");
 }
 
+const MOBILE_QUERY = "(max-width: 767px)";
+
+function subscribeMobile(notify: () => void) {
+  const query = window.matchMedia(MOBILE_QUERY);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
+
+export function useGlassMobile() {
+  const mobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_QUERY).matches, () => false);
+  return useThemeTint() === "glass" && mobile;
+}
+
 export interface ThemeColors {
   /** 强调色，按透明度取 */
   accent: (alpha?: number) => string;

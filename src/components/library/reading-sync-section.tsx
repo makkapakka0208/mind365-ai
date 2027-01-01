@@ -1,13 +1,14 @@
 "use client";
 
-import { BookOpen, Clock3, Library, RotateCw } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { BookOpen, ChevronRight, Clock3, Library, RotateCw } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
 
 import { getAuthSupabaseClient, useAuth } from "@/lib/auth";
+import { useBooks } from "@/lib/books";
 import { formatReadingMinutes, readingDate, safeReadingUrl } from "@/lib/reading-sync";
-
-import { useThemeTint } from "@/lib/theme-colors";
+import { useGlassMobile } from "@/lib/theme-colors";
 
 import styles from "./reading-sync-section.module.css";
 
@@ -40,17 +41,10 @@ const readingTabs = [
   { id: "time", label: "时长", Icon: Clock3 },
 ] as const;
 type ReadingTab = (typeof readingTabs)[number]["id"];
-const PHONE = "(max-width: 767px)";
-
-function watchPhone(notify: () => void) {
-  const query = window.matchMedia(PHONE);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
-}
-
-function useMobileShelf() {
-  const phone = useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches, () => false);
-  return useThemeTint() === "glass" && phone;
+function activeReadingBooks(client: ReturnType<typeof getAuthSupabaseClient>, owner: string, signal: AbortSignal) {
+  return client.from("reading_sync_books").select("book_id,title,author,cover_url,deep_link,progress,current_chapter,last_read_at")
+    .eq("owner_id", owner).eq("active", true).order("last_read_at", { ascending: false, nullsFirst: false })
+    .abortSignal(signal);
 }
 
 function timeLabel(value?: number | null) {
@@ -134,7 +128,7 @@ function BookCard({ book }: { book: ReadingBook }) {
   );
 }
 
-function BookCover({ book }: { book: ReadingBook }) {
+function BookCover({ book }: { book: Pick<ReadingBook, "book_id" | "title" | "cover_url"> }) {
   const cover = safeReadingUrl(book.cover_url, "cover");
   let hue = 0;
   for (const char of book.title || book.book_id) hue = (hue * 31 + char.charCodeAt(0)) % 360;
@@ -150,7 +144,54 @@ function BookCover({ book }: { book: ReadingBook }) {
   );
 }
 
-function BookProgress({ book, compact = false }: { book: ReadingBook; compact?: boolean }) {
+export function ReadingResumeCard() {
+  const { user, loading } = useAuth();
+  const owner = user?.id;
+  const localBooks = useBooks();
+  const [recent, setRecent] = useState<{ owner: string; book: ReadingBook } | null>(null);
+
+  useEffect(() => {
+    if (!owner || loading) return;
+    const userId = owner;
+    const abort = new AbortController();
+    const client = getAuthSupabaseClient();
+
+    async function load() {
+      const { data, error } = await activeReadingBooks(client, userId, abort.signal).limit(1).maybeSingle();
+      if (abort.signal.aborted) return;
+      setRecent(!error && data ? { owner: userId, book: data } : null);
+    }
+
+    void load().catch(() => {
+      if (!abort.signal.aborted) setRecent(null);
+    });
+    return () => abort.abort();
+  }, [owner, loading]);
+
+  if (loading) return null;
+  const synced = recent?.owner === owner ? recent?.book : undefined;
+  const local = localBooks.filter((book) => book.status === "reading")
+    .sort((first, second) => (second.updatedAt ?? second.createdAt).localeCompare(first.updatedAt ?? first.createdAt))[0];
+  const book = synced ?? (local ? { book_id: local.id, title: local.title, cover_url: null, progress: local.progress } : null);
+  if (!book) return null;
+
+  return (
+    <section className={styles.resume} aria-label="继续阅读">
+      <h2 className={styles.label}>继续阅读</h2>
+      <Link href={synced ? "/library#reading-room" : "/library#bookshelf"} className={styles.resumeCard}>
+        <BookCover key={book.book_id} book={book} />
+        <div className="min-w-0">
+          <h3 className={styles.resumeTitle}>{book.title}</h3>
+          {synced?.current_chapter?.chapterTitle && <p className={styles.meta}>{synced.current_chapter.chapterTitle}</p>}
+          <BookProgress book={book} />
+        </div>
+        <ChevronRight size={17} aria-hidden="true" />
+      </Link>
+    </section>
+  );
+}
+
+function BookProgress({ book, compact = false }: { book: Pick<ReadingBook, "title" | "progress">; compact?: boolean }) {
   if (book.progress === null) return null;
   return (
     <div className={compact ? styles.coverProgress : styles.featureProgress}>
@@ -162,7 +203,7 @@ function BookProgress({ book, compact = false }: { book: ReadingBook; compact?: 
 
 export function ReadingSyncSection() {
   const { user, loading } = useAuth();
-  const mobileShelf = useMobileShelf();
+  const mobileShelf = useGlassMobile();
   const owner = user?.id;
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [failedOwner, setFailedOwner] = useState<string | null>(null);
@@ -190,8 +231,7 @@ export function ReadingSyncSection() {
           return;
         }
         const [books, periods, guides] = await Promise.all([
-          client.from("reading_sync_books").select("book_id,title,author,cover_url,deep_link,progress,current_chapter,last_read_at")
-            .eq("owner_id", owner).eq("active", true).order("last_read_at", { ascending: false, nullsFirst: false }).abortSignal(abort.signal),
+          activeReadingBooks(client, owner, abort.signal),
           client.from("reading_sync_periods").select("grain,period_start,minutes").eq("owner_id", owner)
             .or("grain.eq.month,period_start.eq." + today).order("period_start", { ascending: false }).limit(180).abortSignal(abort.signal),
           client.from("reading_sync_guides").select("book_id,chapter_uid,book_title,chapter_title,chapter_number")
@@ -225,7 +265,7 @@ export function ReadingSyncSection() {
     <>
       {byBook.size === 0 && <p className="text-sm" style={quiet}>暂无已同步导读。</p>}
       {[...byBook.entries()].map(([id, guides]) => (
-        <details key={id} className="mb-2 p-3" style={panel}>
+        <details key={id} className="mb-2 p-3" style={panel} open={mobileShelf && openGuide?.startsWith(owner + ":" + id + ":") || undefined}>
           <summary className="cursor-pointer text-sm" style={serif}>{guides[0].book_title} · {guides.length} 章</summary>
           <ul className="mt-2 space-y-2">{guides.map((guide) => {
             const key = owner + ":" + id + ":" + guide.chapter_uid;
@@ -300,14 +340,13 @@ export function ReadingSyncSection() {
   const featured = snapshot.books.find((book) => selected?.owner === owner && selected.id === book.book_id) ?? snapshot.books[0];
   const shelf = snapshot.books.filter((book) => book !== featured);
   const featuredLink = featured && safeReadingUrl(featured.deep_link, "link");
+  const featuredGuide = featured && byBook.get(featured.book_id)
+    ?.find((guide) => guide.chapter_uid === featured.current_chapter?.chapterUid);
 
   return (
-    <section aria-label="共读小屋" className={styles.section}>
+    <section id="reading-room" aria-label="共读小屋" className={styles.section}>
       <header className={styles.header}>
-        <div>
-          <h2 className={styles.wordmark}>Reading</h2>
-          <p className={styles.subtitle}>共读小屋</p>
-        </div>
+        <h2 className={styles.sectionTitle}>共读小屋</h2>
         <button type="button" aria-label="刷新共读数据" className={styles.refresh}
           onClick={retryReading}>
           <RotateCw size={17} aria-hidden="true" />
@@ -335,7 +374,15 @@ export function ReadingSyncSection() {
                   <BookProgress book={featured} />
                   <p className={styles.chapter}>{featured.current_chapter?.chapterTitle ?? "暂无已确认的当前章节"}</p>
                   {featured.last_read_at && <p className={styles.meta}>最近阅读 {timeLabel(featured.last_read_at)}</p>}
-                  {featuredLink && <a className={styles.readLink} href={featuredLink}>在微信读书打开 <span aria-hidden="true">→</span></a>}
+                  {featuredGuide && (
+                    <button type="button" className={styles.readLink} onClick={() => {
+                      setTab("guides");
+                      setOpenGuide(owner + ":" + featuredGuide.book_id + ":" + featuredGuide.chapter_uid);
+                    }}>
+                      查看本章导读 <span aria-hidden="true">→</span>
+                    </button>
+                  )}
+                  {featuredLink && <a className={featuredGuide ? styles.secondaryLink : styles.readLink} href={featuredLink}>在微信读书打开 <span aria-hidden="true">→</span></a>}
                 </div>
               </article>
             ) : <p className={styles.meta}>暂无在读书目。</p>}
