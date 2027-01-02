@@ -195,14 +195,6 @@
   text-decoration: none;
 }
 
-.secondaryLink {
-  display: inline-block;
-  margin: 5px 0 0 7px;
-  color: var(--v5-accent);
-  font-size: 11px;
-  text-decoration: underline;
-}
-
 .resumeCard {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr) auto;

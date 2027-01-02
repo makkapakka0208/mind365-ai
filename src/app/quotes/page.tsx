@@ -3226,9 +3226,8 @@ function ReadingNotebookSection() {
 }
 
 export default function LibraryPage() {
-  const { source, scope } = useReadingSource();
+  const { source, scope, user } = useReadingSource();
   const [activeTab, setActiveTab] = useState<Tab>("shelf");
-  const [sourceRevision, setSourceRevision] = useState(0);
   const [scrollToId, setScrollToId] = useState<string | null>(null);
   const [quoteModalId, setQuoteModalId] = useState<string | null>(null);
   const [quoteModalKey, setQuoteModalKey] = useState(0);
@@ -3258,30 +3257,23 @@ export default function LibraryPage() {
       <PageTransition className={readingStyles.library}>
         <header className={readingStyles.libraryHeader}>
           <h1 lang="en" className={readingStyles.libraryTitle}>Reading</h1>
-          <ReadingSourceButton key={scope ?? "loading"} onChange={() => {
-            setSourceRevision((previous) => previous + 1);
-            setActiveTab("shelf");
-            setQuoteModalId(null);
-            setModalScope(null);
-          }} />
+          <ReadingSourceButton key={scope ?? "loading"} onChange={() => setActiveTab("shelf")} />
         </header>
-        {source === "local" ? (
-          <>
-            <TabBar active={activeTab} onChange={(t) => { setActiveTab(t); setScrollToId(null); }} />
-            <div className={readingStyles.localBody}>
-              {activeTab === "archive" && <ArchiveSection notes={notes} onOpenQuote={onOpenQuote} quotes={quotes} />}
-              {activeTab === "quotes" && (
-                <div className="space-y-6">
-                  {todaysPick && <V5TodaysPick onSaveToday={() => onOpenQuote(todaysPick.id)}
-                    onShuffle={() => setTodayPickIndex((i) => i + 1)} quote={todaysPick} />}
-                  <QuotesSection onOpenQuote={onOpenQuote} scrollToId={scrollToId} />
-                </div>
-              )}
-              {activeTab === "notes" && <ReadingNotebookSection />}
-              {activeTab === "shelf" && <div id="bookshelf"><Bookshelf quotes={quotes} /></div>}
+        <TabBar active={activeTab} onChange={(t) => { setActiveTab(t); setScrollToId(null); }} />
+        <div className={readingStyles.localBody}>
+          {activeTab === "archive" && <ArchiveSection notes={notes} onOpenQuote={onOpenQuote} quotes={quotes} />}
+          {activeTab === "quotes" && (
+            <div className="space-y-6">
+              {todaysPick && <V5TodaysPick onSaveToday={() => onOpenQuote(todaysPick.id)}
+                onShuffle={() => setTodayPickIndex((i) => i + 1)} quote={todaysPick} />}
+              <QuotesSection onOpenQuote={onOpenQuote} scrollToId={scrollToId} />
             </div>
-          </>
-        ) : <ReadingSyncSection key={scope + ":" + source + ":" + sourceRevision} />}
+          )}
+          {activeTab === "notes" && <ReadingNotebookSection />}
+          {activeTab === "shelf" && (source === "sync" && user
+            ? <ReadingSyncSection key={user.id} owner={user.id} />
+            : <div id="bookshelf"><Bookshelf quotes={quotes} /></div>)}
+        </div>
       </PageTransition>
 
       {/* Quote stack modal — scoped to a theme bucket when opened from archive,

@@ -294,17 +294,11 @@ html[data-tint="glass"] .home-greeting-particles {
 
   html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a {
     position: relative;
-    min-width: 0;
-    min-height: 0;
-    padding: 6px 0 0;
-    gap: 3px;
     color: var(--glass-dock-ink, #7f7180);
   }
 
-  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar .m-tab-label {
-    color: inherit;
-    font: 400 11.5px / 1.5 var(--v5-sans);
-    letter-spacing: .02em;
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a:not([data-central]) {
+    min-height: 58px;
   }
 
   html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a[aria-current="page"] {
@@ -326,9 +320,10 @@ html[data-tint="glass"] .home-greeting-particles {
   }
 
   html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a:not([data-central])::after {
+    position: absolute;
+    inset: auto calc(50% - 2px) 5px;
     width: 4px;
     height: 4px;
-    margin-top: 1px;
     border-radius: 50%;
     background: transparent;
     content: "";
@@ -342,6 +337,7 @@ html[data-tint="glass"] .home-greeting-particles {
     flex: none;
     align-self: center;
     width: 64px;
+    min-height: 0;
     padding: 0;
   }
 

@@ -147,3 +147,11 @@ html[data-tint="light"] .theme-setting-icon > .theme-setting-emoji {
   display: inline-block;
   font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
 }
+
+html[data-tint="light"] .m-tab-emoji {
+  font: 21px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+html[data-tint="light"] .m-tab-bar a[data-central] .m-tab-emoji {
+  font-size: 27px;
+}
