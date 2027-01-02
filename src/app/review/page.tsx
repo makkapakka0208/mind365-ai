@@ -28,6 +28,8 @@ import { saveReviewReport } from "@/lib/storage";
 import { useQuotesStore, useSyncedDailyLogs, useTimeEntriesStore, useTodosStore } from "@/lib/storage-store";
 import type { DailyLog, Quote, ReviewReport, TodoItem } from "@/types";
 
+import "./review-hub.css";
+
 type ReviewMode = "week" | "month";
 
 interface ReviewData {
@@ -316,7 +318,7 @@ export default function ReviewHubPage() {
 
   return (
     <PageTransition>
-      <div className="mx-auto max-w-[1460px] space-y-5">
+      <div className="review-hub mx-auto max-w-[1460px] space-y-5">
         <section
           className="rounded-[32px] px-5 py-5 sm:px-7"
           style={{
@@ -339,10 +341,10 @@ export default function ReviewHubPage() {
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-[15px]" style={{ color: "var(--m-ink3)" }}>
+              <p className="review-serif text-[15px]" style={{ color: "var(--m-ink3)" }}>
                 {reviewData.title}
               </p>
-              <h1 className="mt-3 text-[2.3rem] leading-none tracking-[-0.04em]" style={{ color: "var(--m-ink)" }}>
+              <h1 className="review-date mt-3 text-[2.3rem] leading-none tracking-[-0.04em]" style={{ color: "var(--m-ink)" }}>
                 {reviewData.headline}
               </h1>
             </div>
@@ -408,7 +410,7 @@ export default function ReviewHubPage() {
                       boxShadow: "var(--m-shadow-out)",
                     }}
                   >
-                    <div className="text-[1.65rem] leading-none" style={{ color: "var(--m-accent)" }}>
+                    <div className="review-serif text-[1.65rem] leading-none" style={{ color: "var(--m-accent)" }}>
                       {card.value}
                     </div>
                     <div className="mt-2 text-sm" style={{ color: "var(--m-ink2)" }}>
@@ -452,7 +454,7 @@ export default function ReviewHubPage() {
                 <div className="mt-3 grid grid-cols-7 gap-2">
                   {calendarCells.map((cell) => (
                     <div
-                      className="flex aspect-square items-center justify-center rounded-[14px] text-sm"
+                      className="review-serif flex aspect-square items-center justify-center rounded-[14px] text-sm"
                       key={cell.iso}
                       style={cell.placeholder ? { background: "transparent", border: "1px solid transparent" } : getHeatTone(cell.log)}
                     >
@@ -502,7 +504,7 @@ export default function ReviewHubPage() {
                   READING · 本期读书合集
                 </p>
                 <div
-                  className="mt-4 rounded-[22px] px-4 py-5 text-[15px] leading-8"
+                  className="review-serif mt-4 rounded-[22px] px-4 py-5 text-[15px] leading-8"
                   style={{
                     background: "var(--m-paper-soft)",
                     border: "1px solid rgba(var(--v5-accent-rgb), 0.08)",
@@ -545,7 +547,7 @@ export default function ReviewHubPage() {
                         boxShadow: "var(--m-shadow-out)",
                       }}
                     >
-                      <div className="text-[1.65rem] leading-none" style={{ color: "var(--m-accent)" }}>
+                      <div className="review-serif text-[1.65rem] leading-none" style={{ color: "var(--m-accent)" }}>
                         {card.value}
                       </div>
                       <div className="mt-2 text-sm" style={{ color: "var(--m-ink2)" }}>
@@ -560,7 +562,7 @@ export default function ReviewHubPage() {
 
                 {todoStats.completedItems.length > 0 ? (
                   <div
-                    className="mt-4 rounded-[22px] px-4 py-4 text-[15px] leading-8"
+                    className="review-serif mt-4 rounded-[22px] px-4 py-4 text-[15px] leading-8"
                     style={{
                       background: "var(--m-paper-soft)",
                       border: "1px solid rgba(var(--v5-accent-rgb), 0.08)",
@@ -599,6 +601,7 @@ export default function ReviewHubPage() {
                   className="mt-4 min-h-28"
                   onChange={(event) => setNotes(event.target.value)}
                   placeholder={mode === "week" ? "这周最大的收获、卡点和下周重点是什么？" : "这个月最满意的变化，以及下个月最想稳住的节奏是什么？"}
+                  style={{ fontFamily: "var(--v5-serif)" }}
                   value={notes}
                 />
 
