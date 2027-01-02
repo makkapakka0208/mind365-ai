@@ -286,15 +286,15 @@ const MONTHS_EN = ["JAN", "FEB", "MAR", "APR", "MAY", "JUNE", "JULY", "AUG", "SE
 function MoodDots({ score }: { score: number }) {
   const filled = Math.max(0, Math.min(10, Math.round(score)));
   return (
-    <div className="flex items-center gap-[5px]" aria-label={`心情 ${filled}/10`}>
+    <div className="flex items-center gap-[4px]" aria-label={`心情 ${filled}/10`}>
       {Array.from({ length: 10 }, (_, i) => (
         <span
           key={i}
           className="block rounded-full"
           style={{
-            width: 5,
-            height: 5,
-            background: i < filled ? "var(--v5-accent)" : "rgba(var(--v5-ink-rgb),0.14)",
+            width: 3,
+            height: 3,
+            background: i < filled ? "rgba(var(--v5-accent-rgb),0.42)" : "rgba(var(--v5-ink-rgb),0.08)",
           }}
         />
       ))}

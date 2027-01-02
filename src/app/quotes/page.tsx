@@ -44,6 +44,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
 import { PageTransition, StaggerItem } from "@/components/ui/page-transition";
+import { PageTitle } from "@/components/ui/page-title";
 import { Panel } from "@/components/ui/panel";
 import { Textarea } from "@/components/ui/textarea";
 import { getTodayISODate, parseISODate } from "@/lib/date";
@@ -3255,10 +3256,9 @@ export default function LibraryPage() {
   return (
     <>
       <PageTransition className={readingStyles.library}>
-        <header className={readingStyles.libraryHeader}>
-          <h1 lang="en" className={readingStyles.libraryTitle}>Reading</h1>
+        <PageTitle icon={Library} title="灵感书库" rightSlot={
           <ReadingSourceButton key={scope ?? "loading"} onChange={() => setActiveTab("shelf")} />
-        </header>
+        } />
         <TabBar active={activeTab} onChange={(t) => { setActiveTab(t); setScrollToId(null); }} />
         <div className={readingStyles.localBody}>
           {activeTab === "archive" && <ArchiveSection notes={notes} onOpenQuote={onOpenQuote} quotes={quotes} />}

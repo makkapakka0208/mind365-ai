@@ -120,7 +120,7 @@ export function HomeJournal({ date, log, journal, compact = false }: {
         {compact ? <Link aria-label="打开日记编辑器" href={editorHref + "#journal-writing"}><Pencil size={17} aria-hidden="true" /></Link>
           : <HomeMoodPicker hasLog={!!log} journal={journal} />}
       </header>
-      {compact && <p className="home-journal-date"><time dateTime={date}>{date}</time>{log ? " · 已记录" : " · 还没有记录"}</p>}
+      {compact && <p className="home-journal-date"><time dateTime={date}>{date}</time>{log ? " · 已记录" : " · 还没有记录，写点什么吧。"}</p>}
       <textarea ref={input} aria-label={compact ? "起笔写日记" : "写下今天"} value={draft.thoughts} onChange={(event) => change("thoughts", event.target.value)}
         placeholder="倾听内心的声音，记录当下的瞬间…" />
       <footer className="home-journal-actions">
@@ -135,7 +135,7 @@ export function HomeJournal({ date, log, journal, compact = false }: {
             </>
           )}
         </div>
-        <Link className="home-journal-start" href={editorHref + "#journal-writing"}>{log || draft.thoughts.trim() ? "继续记录" : "开始记录"}</Link>
+        <Link className="home-journal-start" href={editorHref + "#journal-writing"}>{log || draft.thoughts.trim() ? "继续记录" : compact ? "现在写一条" : "开始记录"}</Link>
         <p className="home-journal-status" role="status">{voiceMessage || (listening ? "正在听写…" : status)}</p>
       </footer>
     </section>

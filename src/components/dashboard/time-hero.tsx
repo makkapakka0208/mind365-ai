@@ -265,14 +265,14 @@ export function YearDial({
       {compact ? (
         <text
           x={C}
-          y={C + 2}
+          y={C}
           textAnchor="middle"
-          dominantBaseline="central"
+          dominantBaseline="middle"
           fontFamily="var(--v5-serif)"
           fontSize="54"
           fontWeight="500"
           fill="var(--v5-ink)"
-          style={{ fontFeatureSettings: '"lnum" 1' }}
+          style={{ fontFeatureSettings: '"lnum" 1, "tnum" 1', fontVariantNumeric: "lining-nums tabular-nums" }}
         >
           {daysPassed}
         </text>
@@ -293,14 +293,14 @@ export function YearDial({
           </text>
           <text
             x={C}
-            y={C + 2}
+            y={C}
             textAnchor="middle"
-            dominantBaseline="central"
+            dominantBaseline="middle"
             fontFamily="var(--v5-serif)"
             fontSize="34"
             fontWeight="500"
             fill="var(--v5-ink)"
-            style={{ fontFeatureSettings: '"lnum" 1' }}
+            style={{ fontFeatureSettings: '"lnum" 1, "tnum" 1', fontVariantNumeric: "lining-nums tabular-nums" }}
           >
             {daysPassed}
           </text>

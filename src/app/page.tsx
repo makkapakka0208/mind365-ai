@@ -36,7 +36,7 @@ function HomePendulumCard() {
 
   return (
     <div
-      className="rounded-[20px] p-[22px]"
+      className="home-year-card rounded-[20px] p-[22px]"
       style={{
         background: "var(--m-base-light)",
         border: "1px solid var(--m-rule)",
@@ -138,7 +138,7 @@ export default function HomePage() {
   }
 
   const more = (
-    <>
+    <div className="home-more-content">
       <div className="home-planning">
         <HomePendulumCard />
         <RestPlanHomeCard />
@@ -159,7 +159,7 @@ export default function HomePage() {
           )}
         </Panel>
       )}
-    </>
+    </div>
   );
 
   return (
@@ -185,21 +185,15 @@ export default function HomePage() {
             {mobile ? <HomeHabitCard today={today} /> : <HomeJournal key={focusDate} compact date={focusDate} log={focusLog} journal={journal} />}
             <HomeTodoCard showQuickAdd={!mobile} />
           </div>
-          <ReadingResumeCard compact={!mobile} refreshVersion={refreshVersion} />
-          {dailyQuote && (mobile ? (
-            <figure className="home-quote">
-              <blockquote>{dailyQuote.text}</blockquote>
-              {dailyQuote.author && <figcaption>{dailyQuote.author}</figcaption>}
-            </figure>
-          ) : (
-            <details className="home-quote-detail">
-              <summary title={dailyQuote.text}>{dailyQuote.text}</summary>
+          <ReadingResumeCard compact={!mobile} refreshVersion={refreshVersion} detail={dailyQuote && (
+            <details className="home-quote-peek">
+              <summary title={dailyQuote.text}>摘录</summary>
               <figure className="home-quote">
                 <blockquote>{dailyQuote.text}</blockquote>
                 {dailyQuote.author && <figcaption>{dailyQuote.author}</figcaption>}
               </figure>
             </details>
-          ))}
+          )} />
         </div>
       </div>
 

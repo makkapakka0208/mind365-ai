@@ -41,7 +41,7 @@ const ENTRIES = [
 
 export default function LifePathPage() {
   return (
-    <Suspense fallback={<PageTitle eyebrow="LIFE PATH" icon={Compass} title="人生主线" />}>
+    <Suspense fallback={<PageTitle icon={Compass} title="人生主线" />}>
       <LifePathContent />
     </Suspense>
   );
@@ -193,7 +193,7 @@ function LifePathContent() {
         </header>
       ) : (
         <div>
-          <PageTitle eyebrow="LIFE PATH" icon={Compass} title="人生主线" />
+          <PageTitle icon={Compass} title="人生主线" />
           <nav aria-label="人生主线功能" className="life-path-entries">
             {ENTRIES.map(({ id, title, detail, icon: Icon }) => (
               <Link className="life-goal-card life-path-entry" href={`/life-path?view=${id}`} key={id}>

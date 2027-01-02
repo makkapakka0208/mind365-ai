@@ -5,18 +5,6 @@
   color: var(--v5-ink);
 }
 
-.libraryHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-block: 1px 10px;
-}
-
-.libraryTitle {
-  font: italic 500 clamp(31px, 6vw, 50px)/1.15 var(--home-display);
-}
-
 .sourceButton {
   display: inline-flex;
   min-height: 42px;
@@ -197,7 +185,7 @@
 
 .resumeCard {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
   gap: 11px;
   padding: 11px;
@@ -217,7 +205,7 @@
 }
 
 .resumeCompact .resumeCard {
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
   padding: 8px 11px;
   border-color: var(--overview-edge, var(--v5-rule));
   background: var(--overview-paper, var(--v5-card));
@@ -261,6 +249,24 @@
   height: 100%;
   object-fit: cover;
 }
+
+.resumeHeader {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.resumeCard > .cover {
+  width: 48px;
+  height: 64px;
+  padding: 0;
+  aspect-ratio: 3 / 4;
+}
+
+.resumeCard > .cover::after { display: none; }
+.resumeCard > .cover img { object-fit: contain; background: var(--v5-card-soft); }
 
 .cover span,
 .bookName {

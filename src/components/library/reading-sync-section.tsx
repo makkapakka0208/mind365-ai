@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronRight, RotateCw } from "lucide-react";
+import { BookOpen, ChevronRight, RotateCw } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { getAuthSupabaseClient } from "@/lib/auth";
 import { useBooks } from "@/lib/books";
@@ -32,13 +32,16 @@ function timeLabel(value?: number | null) {
   }).format(new Date(value * 1000));
 }
 
-export function BookCover({ book }: { book: Pick<ReadingBook, "book_id" | "title" | "cover_url"> }) {
+export function BookCover({ book, thumbnail = false }: {
+  book: Pick<ReadingBook, "book_id" | "title" | "cover_url">;
+  thumbnail?: boolean;
+}) {
   const cover = safeReadingUrl(book.cover_url, "cover");
   let hue = 0;
   for (const char of book.title || book.book_id) hue = (hue * 31 + char.charCodeAt(0)) % 360;
   return (
     <div className={styles.cover} aria-hidden="true" style={{ "--book-hue": hue } as CSSProperties}>
-      <span>{book.title}</span>
+      {thumbnail ? <BookOpen size={22} aria-hidden="true" /> : <span>{book.title}</span>}
       {cover && (
         // eslint-disable-next-line @next/next/no-img-element -- WeRead covers are optional external assets.
         <img src={cover} alt="" referrerPolicy="no-referrer" loading="lazy"
@@ -48,7 +51,11 @@ export function BookCover({ book }: { book: Pick<ReadingBook, "book_id" | "title
   );
 }
 
-export function ReadingResumeCard({ compact = false, refreshVersion = 0 }: { compact?: boolean; refreshVersion?: number }) {
+export function ReadingResumeCard({ compact = false, refreshVersion = 0, detail }: {
+  compact?: boolean;
+  refreshVersion?: number;
+  detail?: ReactNode;
+}) {
   const { user, loading, source } = useReadingSource();
   const localBooks = useBooks();
   const owner = source === "sync" ? user?.id : undefined;
@@ -73,13 +80,16 @@ export function ReadingResumeCard({ compact = false, refreshVersion = 0 }: { com
   const local = source === "local" ? localBooks.filter((book) => book.status === "reading")
     .sort((first, second) => (second.updatedAt ?? second.createdAt).localeCompare(first.updatedAt ?? first.createdAt))[0] : null;
   const book = synced ?? (local ? { book_id: local.id, title: local.title, cover_url: null, progress: local.progress } : null);
-  if (!book) return null;
+  if (!book) return detail ?? null;
 
   return (
     <section className={compact ? `${styles.resume} ${styles.resumeCompact}` : styles.resume} aria-label="继续阅读">
-      <h2 className={styles.label}>继续阅读</h2>
+      <div className={styles.resumeHeader}>
+        <h2 className={styles.label}>继续阅读</h2>
+        {detail}
+      </div>
       <Link href={synced ? "/library#reading-room" : "/library#bookshelf"} className={styles.resumeCard}>
-        <BookCover key={book.book_id} book={book} />
+        <BookCover key={book.book_id} book={book} thumbnail />
         <div className="min-w-0">
           <h3 className={styles.resumeTitle} title={compact ? book.title : undefined}>{book.title}</h3>
           {!compact && synced?.current_chapter?.chapterTitle && <p className={styles.meta}>{synced.current_chapter.chapterTitle}</p>}

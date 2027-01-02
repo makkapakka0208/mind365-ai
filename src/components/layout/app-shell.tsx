@@ -7,7 +7,6 @@ import type { CSSProperties } from "react";
 
 import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { desktopNavItems } from "@/components/layout/nav-items";
-import { SmartActionCard } from "@/components/layout/smart-action-card";
 import { BrandLoader } from "@/components/ui/brand-loader";
 import { OnlineStatus } from "@/components/pwa/online-status";
 import { PWAInstallPrompt } from "@/components/pwa/install-prompt";
@@ -176,7 +175,6 @@ export function AppShell({ children }: AppShellProps) {
               </Link>
             )}
 
-            <SmartActionCard />
           </div>
         </aside>
 
