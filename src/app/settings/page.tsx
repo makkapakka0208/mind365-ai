@@ -1,10 +1,12 @@
 "use client";
 
-import { BookOpen, Camera, ChevronRight, Clock, Cloud, CloudOff, Compass, Download, FileText, HardDrive, Lock, MonitorSmartphone, Moon, Pencil, Settings2, Sun, Unlock, Upload } from "lucide-react";
+import { BookOpen, ChevronRight, Clock, Cloud, CloudOff, Compass, Download, FileText, HardDrive, Lock, MonitorSmartphone, Moon, Pencil, Settings2, Sun, Unlock, Upload } from "lucide-react";
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { askConfirm } from "@/components/ui/confirm-host";
 import { PageTransition, StaggerItem } from "@/components/ui/page-transition";
 import { Panel } from "@/components/ui/panel";
@@ -72,6 +74,7 @@ export default function SettingsPage() {
   const tabMode = useTabMode();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const profile = useProfile();
 
   const displayName = user?.email ? user.email.split("@")[0] : "我的记录";
@@ -189,6 +192,23 @@ export default function SettingsPage() {
 
   return (
     <PageTransition className="mx-auto max-w-[1460px] space-y-6">
+      {avatarMenuOpen && createPortal(
+        <div role="dialog" aria-modal="true" aria-label="头像设置">
+          <Dialog open title="头像设置" onClose={() => setAvatarMenuOpen(false)}>
+            <div className="grid gap-3">
+              <Button type="button" onClick={() => {
+                setAvatarMenuOpen(false);
+                avatarInputRef.current?.click();
+              }}>更换头像</Button>
+              {profile.avatar && <Button type="button" variant="secondary" onClick={() => {
+                saveProfile({ avatar: undefined });
+                setAvatarMenuOpen(false);
+              }}>恢复默认头像</Button>}
+              <Button type="button" variant="ghost" onClick={() => setAvatarMenuOpen(false)}>取消</Button>
+            </div>
+          </Dialog>
+        </div>, document.body,
+      )}
       {/* ── Profile (design: MeScreen) ── */}
       <StaggerItem index={0}>
         <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.16em]" style={{ color: "var(--m-ink3)" }}>
@@ -198,11 +218,13 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3.5">
             <button
               type="button"
-              aria-label="更换头像"
-              title="更换头像"
+              aria-label="头像设置"
+              title="头像设置"
+              aria-haspopup="dialog"
+              aria-expanded={avatarMenuOpen}
               className="group relative shrink-0 rounded-full"
               style={{ width: 64, height: 64 }}
-              onClick={() => avatarInputRef.current?.click()}
+              onClick={() => setAvatarMenuOpen(true)}
             >
               {profile.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element -- 本地 data URL，无需 next/image 优化
@@ -227,28 +249,6 @@ export default function SettingsPage() {
                   {avatarLetter}
                 </span>
               )}
-              {/* 悬停遮罩 + 常驻相机角标，提示可更换 */}
-              <span
-                aria-hidden
-                className="absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity group-hover:opacity-100"
-                style={{ background: "rgba(0,0,0,0.32)", color: "#fff" }}
-              >
-                <Camera size={18} />
-              </span>
-              <span
-                aria-hidden
-                className="absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full"
-                style={{
-                  width: 22,
-                  height: 22,
-                  background: "var(--v5-surface)",
-                  border: "1px solid var(--v5-rule-strong)",
-                  color: "var(--v5-accent)",
-                  boxShadow: "0 2px 6px rgba(var(--v5-shadow-rgb),0.18)",
-                }}
-              >
-                <Camera size={11} />
-              </span>
             </button>
             <input
               ref={avatarInputRef}
@@ -259,8 +259,11 @@ export default function SettingsPage() {
                 const file = e.target.files?.[0];
                 e.target.value = "";
                 if (!file) return;
+                const active = captureStorageScope();
                 try {
-                  saveProfile({ avatar: await fileToAvatarDataUrl(file) });
+                  const avatar = await fileToAvatarDataUrl(file);
+                  if (!active()) return;
+                  saveProfile({ avatar });
                   setError("");
                 } catch (err) {
                   setError(err instanceof Error ? err.message : "头像设置失败");
@@ -273,16 +276,7 @@ export default function SettingsPage() {
               </div>
               <div className="mt-1 text-xs" style={{ color: "var(--m-ink3)" }}>
                 {sinceLabel}
-                {profile.avatar ? (
-                  <button
-                    type="button"
-                    className="ml-2 underline-offset-2 hover:underline"
-                    style={{ color: "var(--m-accent)" }}
-                    onClick={() => saveProfile({ avatar: undefined })}
-                  >
-                    恢复默认头像
-                  </button>
-                ) : null}
+
               </div>
             </div>
             <Link
@@ -315,10 +309,10 @@ export default function SettingsPage() {
         </div>
       </StaggerItem>
 
-      {/* ── Quick settings list w/ Tab 四 toggle ── */}
+      {/* ── 常用入口设置 ── */}
       <StaggerItem index={2}>
         <Panel className="p-2">
-          {/* Tab 四 toggle */}
+          {/* 底栏入口切换 */}
           <div
             className="flex items-center gap-3 px-3.5 py-3"
             style={{ borderBottom: "1px dashed rgba(139,94,60,0.14)" }}
@@ -328,17 +322,17 @@ export default function SettingsPage() {
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-sm" style={{ color: "var(--m-ink)" }}>
-                Tab 四：{tabMode === "library" ? "灵感书库" : "人生主线"}
+                导航常用入口
               </div>
               <div className="mt-0.5 text-[11px]" style={{ color: "var(--m-ink3)" }}>
-                {tabMode === "library" ? "灵感书库替换为人生主线" : "替换回灵感书库"}
+                当前显示{tabMode === "library" ? "灵感书库" : "人生主线"}
               </div>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={tabMode === "lifepath"}
-              aria-label="切换第四个标签"
+              aria-label="在底栏显示人生主线"
               onClick={() => toggleTabMode()}
               className="relative shrink-0"
               style={{
@@ -403,46 +397,37 @@ export default function SettingsPage() {
       {/* ── 外观主题 ── */}
       <StaggerItem index={0}>
         <Panel id="appearance" className="scroll-mt-4 p-6 sm:p-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="flex items-center gap-2 whitespace-nowrap text-lg font-semibold" style={{ color: "var(--m-ink)" }}>
-                <LightSettingIcon emoji="🫧"><Moon size={20} /></LightSettingIcon>
-                外观
-              </h3>
-            </div>
-            <div
-              className="flex min-w-0 flex-wrap rounded-xl p-1"
-              style={{ background: "var(--m-base)", border: "1px solid var(--m-rule)" }}
-            >
-              {([
-                { value: "light", label: "浅色", Icon: Sun },
+          <h3 className="flex items-center gap-2 text-lg font-semibold">
+            <LightSettingIcon emoji="🫧"><Moon size={20} /></LightSettingIcon>
+            外观
+          </h3>
+          <div className="settings-theme-groups">
+            {([
+              { label: "主题模式", options: [
+                { value: "light", label: "天蓝", Icon: Sun },
                 { value: "dark", label: "深色", Icon: Moon },
                 { value: "system", label: "跟随系统", Icon: MonitorSmartphone },
+              ] },
+              { label: "主题配色", options: [
                 { value: "plaster", label: "灰泥", Icon: Swatch("#ece8df", "#8a6630") },
                 { value: "patina", label: "铜绿", Icon: Swatch("#3d5b5c", "#d0a867") },
                 { value: "sakura", label: "卡通", Icon: Swatch("#f3cfd8", "#c0587a") },
                 { value: "glass", label: "灰粉", Icon: Swatch("#50576a", "#e4bed0") },
-              ] as const).map(({ value, label, Icon }) => {
-                const active = themePref === value;
-                return (
-                  <button
-                    key={value}
-                    aria-pressed={active}
-                    type="button"
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-all"
-                    style={{
-                      background: active ? "var(--m-base-light)" : "transparent",
-                      color: active ? "var(--m-accent)" : "var(--m-ink3)",
-                      boxShadow: active ? "var(--m-shadow-out)" : "none",
-                    }}
-                    onClick={() => setThemePreference(value)}
-                  >
-                    <Icon size={13} />
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
+              ] },
+            ] as const).map((group) => (
+              <div className="settings-theme-group" key={group.label} role="group" aria-label={group.label}>
+                <p>{group.label}</p>
+                <div className="settings-theme-options">
+                  {group.options.map(({ value, label, Icon }) => (
+                    <button key={value} type="button" aria-pressed={themePref === value}
+                      onClick={() => setThemePreference(value)}>
+                      <Icon size={17} />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
           <ThemeAppearanceSettings key={themePref} theme={themePref} />
         </Panel>

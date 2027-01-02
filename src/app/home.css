@@ -215,10 +215,48 @@ html[data-tint="glass"] .home-mood-tear { fill: #9fd0f5; }
   justify-content: center;
   margin-inline-start: auto;
   padding-inline: 11px;
-  border: 1px solid var(--v5-rule-strong);
+  border: 1px solid color-mix(in srgb, var(--v5-rule) 42%, transparent);
   border-radius: 999px;
   background: var(--v5-accent-bg);
   color: var(--v5-ink);
+}
+
+.home-goal-summary {
+  padding-inline: 12px;
+  border-top: 1px solid var(--v5-rule);
+  color: var(--v5-ink2);
+  font: 500 13px / 1.5 var(--v5-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-goal-summary summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+}
+
+.home-goal-summary summary::-webkit-details-marker { display: none; }
+.home-goal-summary[open] summary > svg { transform: rotate(180deg); }
+.home-goal-summary ul { display: grid; gap: 12px; }
+
+.home-goal-summary li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 60px 38px;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-goal-summary li > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-goal-summary li > span:last-child { text-align: right; }
+.home-goal-summary progress { width: 60px; height: 3px; accent-color: var(--v5-accent); }
+.home-goal-summary progress[value="0"] { visibility: hidden; }
+.home-goal-summary > a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; }
+
+.glass-home-duo .glass-todo-heading:has(span:not([lang])) {
+  font: 650 clamp(16px, 4.4vw, 20px) / 1.2 var(--v5-serif);
 }
 
 .home-journal-status { flex-basis: 100%; color: var(--v5-ink2); }
@@ -642,76 +680,7 @@ html[data-tint="glass"] .home-dashboard .glass-mood-faces button svg {
   transform: none;
 }
 
-.home-progress-summary {
-  min-width: 0;
-  border: 1px solid var(--home-card-border, var(--v5-rule-strong));
-  border-radius: 16px;
-  background: var(--home-note-paper, var(--v5-card));
-  color: var(--v5-ink);
-  box-shadow: var(--home-note-shadow, var(--v5-sh-2));
-  -webkit-backdrop-filter: var(--home-note-filter);
-  backdrop-filter: var(--home-note-filter);
-}
-
-.home-progress-summary > summary {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 9px;
-  border-radius: inherit;
-  font: 500 12px / 1.4 var(--v5-sans);
-  cursor: pointer;
-  list-style: none;
-}
-
-.home-progress-summary > summary::-webkit-details-marker { display: none; }
-.home-progress-summary > summary > svg { flex: none; }
-.home-progress-summary[open] > summary > svg { transform: rotate(180deg); }
-
-.home-progress-title { flex: none; font-weight: 600; }
-
-.home-progress-metrics {
-  display: flex;
-  min-width: 0;
-  gap: 5px;
-  margin-inline-start: auto;
-}
-
-.home-progress-metric {
-  display: flex;
-  min-width: 0;
-  gap: 3px;
-  align-items: baseline;
-}
-
-.home-progress-metric + .home-progress-metric {
-  padding-inline-start: 5px;
-  border-inline-start: 1px solid var(--v5-rule-strong);
-}
-
-.home-progress-metric > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-progress-metric strong { flex: none; font-weight: 500; white-space: nowrap; }
-.home-progress-metric:last-child { flex: none; }
-
-.home-progress-detail { border-top: 1px solid var(--v5-rule); }
-
-.home-progress-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px 14px;
-  padding-inline: 16px;
-  font: 500 12px / 1.4 var(--v5-sans);
-}
-
-.home-progress-links a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; }
-
-html[data-tint="glass"] .home-dashboard :is(.streak-month-day, .streak-month-heading button, .glass-mood-faces button, .home-progress-summary > summary):focus-visible {
+html[data-tint="glass"] .home-dashboard :is(.streak-month-day, .streak-month-heading button, .glass-mood-faces button):focus-visible {
   outline: 2px solid #fff1f8;
   outline-offset: -2px;
 }
@@ -751,10 +720,6 @@ html[data-tint="glass"] .home-dashboard :is(.streak-month-day, .streak-month-hea
 .glass-home-duo .glass-todo-heading svg {
   flex: none;
   width: 14px;
-}
-
-.today-activities:empty {
-  display: none;
 }
 
 @media (min-width: 768px) {
@@ -939,34 +904,6 @@ html[data-tint="glass"]:not([data-look-card]) .home-dashboard.home-desktop .stre
 }
 .home-habit-card[data-strip] .home-habit-list { display: flex; flex-wrap: wrap; }
 .home-habit-card[data-strip] :is(.home-habit-check, .home-habit-checked) { max-width: 100%; min-height: 30px; }
-
-.home-desktop .today-activities[data-overview-summary] {
-  overflow: visible;
-  border: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
-}
-
-.home-desktop .today-columns {
-  gap: 10px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.home-desktop .today-columns > div {
-  padding: 11px 12px;
-  border: 1px solid var(--overview-edge);
-  border-radius: 13px;
-  background: var(--overview-paper);
-}
-
-.home-desktop .today-columns :is(li, p) {
-  font-size: 13px !important;
-  line-height: 1.55 !important;
-}
-
-@container (max-width: 560px) {
-  .home-desktop .today-columns { grid-template-columns: minmax(0, 1fr); }
-}
 
 .home-dashboard :is(button, a, summary, textarea):focus-visible {
   outline: 2px solid var(--home-accent);

@@ -43,7 +43,7 @@ export function HomeTodoCard({ showQuickAdd = false }: { showQuickAdd?: boolean 
   return (
     <div className="glass-todo-card">
       <Link href="/life-path?view=todo" aria-label="打开待办清单" className="glass-todo-heading">
-        <span lang="en">To do</span>
+        <span>待办事项</span>
         <ChevronRight size={17} aria-hidden="true" />
       </Link>
 

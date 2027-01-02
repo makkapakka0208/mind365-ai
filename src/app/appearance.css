@@ -35,6 +35,11 @@ html[data-look-blur] :is(
   backdrop-filter: blur(var(--look-blur)) saturate(125%) !important;
 }
 
+html[data-look-blur][data-tint="glass"] .m-tab-bar {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 html[data-look-card][data-tint="glass"] .glass-todo-card {
   background: var(--v5-card) !important;
 }
@@ -49,6 +54,56 @@ html[data-look-card][data-tint="glass"] .streak-month {
   padding-top: 14px;
   font: 14px / 1.5 var(--v5-sans);
 }
+
+.settings-theme-groups {
+  display: grid;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+.settings-theme-group > p {
+  margin-bottom: 9px;
+  color: var(--v5-ink2);
+  font-size: 13px;
+}
+
+.settings-theme-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.settings-theme-options button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--v5-ink2);
+  font: 500 13px / 1.3 var(--v5-sans);
+}
+
+.settings-theme-options button[aria-pressed="true"] {
+  border-color: var(--v5-rule);
+  background: var(--v5-accent-bg);
+  color: var(--v5-ink);
+}
+
+.settings-theme-options button:focus-visible {
+  outline: 2px solid var(--v5-accent);
+  outline-offset: 2px;
+}
+
+#appearance .theme-look-details {
+  border: 0;
+  border-top: 1px solid var(--v5-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+#appearance .theme-look-details summary { padding-inline: 0; }
 
 .theme-look-background,
 .theme-look-actions {

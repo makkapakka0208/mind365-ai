@@ -374,6 +374,38 @@ html[data-tint="glass"] .home-greeting-particles {
       0 4px 12px rgba(21, 24, 35, .25), inset 0 0 0 1px rgba(255, 239, 249, .4);
   }
 
+  html[data-tint="glass"] .m-tab-bar {
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    pointer-events: none;
+  }
+
+  html[data-tint="glass"] .m-tab-bar a {
+    pointer-events: auto;
+  }
+
+  html[data-tint="glass"] .m-tab-bar a:not([data-central]) .m-tab-icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(248, 239, 250, .18);
+    border-radius: 50%;
+    background: rgba(56, 63, 85, .22);
+    color: #f5e8f1;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 8px rgba(14, 25, 44, .12);
+  }
+
+  html[data-tint="glass"] .m-tab-bar a:not([data-central])[aria-current="page"] .m-tab-icon {
+    border-color: rgba(247, 218, 237, .58);
+    background: rgba(216, 185, 203, .2);
+  }
+
   html[data-tint="glass"] .library-tabs button {
     gap: 4px !important;
   }

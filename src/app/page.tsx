@@ -12,7 +12,7 @@ import { HomeDesktopHeader } from "@/components/dashboard/home-desktop-header";
 import { HomeJournal } from "@/components/dashboard/home-journal";
 import { HomeTodoCard } from "@/components/dashboard/home-todo-card";
 import { getYearStats, YearDial } from "@/components/dashboard/time-hero";
-import { HomeProgressSummary, TodaySection } from "@/components/dashboard/today-section";
+import { TodaySection } from "@/components/dashboard/today-section";
 import { HomeHabitCard } from "@/components/habits/habit-quick";
 import { ReadingResumeCard } from "@/components/library/reading-sync-section";
 import { RestPlanHomeCard } from "@/components/rest-plan/rest-plan-board";
@@ -185,7 +185,6 @@ export default function HomePage() {
             {mobile ? <HomeHabitCard today={today} /> : <HomeJournal key={focusDate} compact date={focusDate} log={focusLog} journal={journal} />}
             <HomeTodoCard showQuickAdd={!mobile} />
           </div>
-          {mobile && compactOverview && <HomeProgressSummary today={today} />}
           <ReadingResumeCard compact={!mobile} refreshVersion={refreshVersion} />
           {dailyQuote && (mobile ? (
             <figure className="home-quote">
@@ -204,7 +203,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <TodaySection desktop={!mobile} compactProgress={mobile && compactOverview} onOpenLog={setDiaryModalId} />
+      <TodaySection />
       {mobile ? more : (
         <details className="home-more">
           <summary>更多概览 <ChevronDown size={15} aria-hidden="true" /></summary>
