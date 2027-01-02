@@ -197,7 +197,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      <TodaySection />
+      {!mobile && <TodaySection />}
       {mobile ? more : (
         <details className="home-more">
           <summary>更多概览 <ChevronDown size={15} aria-hidden="true" /></summary>
