@@ -1,6 +1,6 @@
 "use client";
 
-import { BookHeart, BookOpen, Compass, Feather, Grid2x2, House, NotebookPen, ScanSearch, Settings, Settings2, Sparkles, Sprout } from "lucide-react";
+import { BookHeart, BookOpen, ChartNoAxesColumn, Compass, Feather, Grid2x2, House, NotebookPen, ScanSearch, Settings, Settings2, Sparkles, Sprout } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,7 +21,7 @@ interface Tab {
   label: string;
   href: string;
   icon: LucideIcon;
-  emoji: string;
+  lightIcon?: LucideIcon;
 }
 
 export function MobileTabBar() {
@@ -31,17 +31,17 @@ export function MobileTabBar() {
   const tint = useThemeTint();
   const cute = tint === "sakura";
 
-  const record: Tab = { label: "记录", href: "/daily-log", icon: cute ? Feather : NotebookPen, emoji: "📝" };
-  const review: Tab = { label: "复盘", href: "/review", icon: cute ? Sparkles : ScanSearch, emoji: "🗓️" };
+  const record: Tab = { label: "记录", href: "/daily-log", icon: cute ? Feather : NotebookPen };
+  const review: Tab = { label: "复盘", href: "/review", icon: cute ? Sparkles : ScanSearch, lightIcon: ChartNoAxesColumn };
   const floatingDock = tint === "glass" || tint === "light";
   const middleTabs = floatingDock ? [review, record] : [record, review];
   const tabs: Tab[] = [
-    { label: "首页", href: "/", icon: cute ? House : Grid2x2, emoji: "🏡" },
+    { label: "首页", href: "/", icon: cute ? House : Grid2x2, lightIcon: House },
     ...middleTabs,
     tabMode === "lifepath"
-      ? { label: "主线", href: "/life-path", icon: cute ? Sprout : Compass, emoji: "🧭" }
-      : { label: "书库", href: "/library", icon: cute ? BookHeart : BookOpen, emoji: "📖" },
-    { label: "我的", href: "/settings", icon: cute ? Settings : Settings2, emoji: "🎛️" },
+      ? { label: "主线", href: "/life-path", icon: cute ? Sprout : Compass }
+      : { label: "书库", href: "/library", icon: cute ? BookHeart : BookOpen },
+    { label: "我的", href: "/settings", icon: cute ? Settings : Settings2 },
   ];
 
   const isActive = (href: string) => {
@@ -52,7 +52,7 @@ export function MobileTabBar() {
   return (
     <nav aria-label="手机主导航" className="m-tab-bar md:hidden">
       {tabs.map((tab) => {
-        const Icon = tab.icon;
+        const Icon = tint === "light" ? tab.lightIcon ?? tab.icon : tab.icon;
         const active = isActive(tab.href);
         const central = floatingDock && tab.href === record.href;
 
@@ -60,7 +60,7 @@ export function MobileTabBar() {
           <Link aria-current={active ? "page" : undefined} aria-label={tab.label}
             className={active ? "active" : ""} data-central={central || undefined} href={tab.href} key={tab.href}>
             <span className="m-tab-icon" aria-hidden="true">
-              {tint === "light" ? <span className="m-tab-emoji">{tab.emoji}</span> : <Icon size={18} />}
+              <Icon size={18} />
             </span>
           </Link>
         );

@@ -40,9 +40,7 @@ html[data-look-card][data-tint="glass"] .glass-todo-card {
 }
 
 html[data-look-card][data-tint="glass"] .streak-month {
-  background:
-    radial-gradient(circle, rgba(249, 224, 235, .19) 1px, transparent 1.35px) center / 14px 14px,
-    var(--v5-card);
+  background: var(--v5-card);
 }
 
 .theme-look-settings {

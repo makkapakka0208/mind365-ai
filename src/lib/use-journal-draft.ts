@@ -10,13 +10,12 @@ function fromLog(log: DailyLog | null): JournalDraft {
   return { mood: log?.mood ?? 6, thoughts: log?.thoughts ?? "", tags: log?.tags.join(" ") ?? "", images: log?.images ?? [], base: log, savedAt: "" };
 }
 
-export function useJournalDraft(date: string, log: DailyLog | null) {
+export function useJournalDraft(date: string, log: DailyLog | null, confirmPersisted = true) {
   const [draft, setDraft] = useState(() => fromLog(log));
   const [status, setStatus] = useState("");
   const current = useRef({ date: "", draft, dirty: false, persisted: true });
   const active = useRef(captureStorageScope());
 
-  /* eslint-disable react-hooks/set-state-in-effect -- Hydrate local drafts after mount to preserve the server-rendered markup. */
   useEffect(() => {
     if (current.current.date === date && current.current.dirty) return;
     let restored: JournalDraft | null = null;
@@ -27,11 +26,10 @@ export function useJournalDraft(date: string, log: DailyLog | null) {
     setDraft(next);
     setStatus(restored ? "已恢复本地草稿" : "");
   }, [date, log]);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (!current.current.dirty) return;
+      if (!current.current.dirty || (!confirmPersisted && current.current.persisted)) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -39,7 +37,8 @@ export function useJournalDraft(date: string, log: DailyLog | null) {
     let bypass = false;
     const onLink = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest<HTMLElement>("a[href]") : null;
-      if (bypass || !link || !current.current.dirty || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (bypass || !link || !current.current.dirty || (!confirmPersisted && current.current.persisted) ||
+        event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       event.stopPropagation();
       void askConfirm({
@@ -61,7 +60,7 @@ export function useJournalDraft(date: string, log: DailyLog | null) {
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", onLink, true);
     };
-  }, []);
+  }, [confirmPersisted]);
 
   function change<K extends "mood" | "thoughts" | "tags" | "images">(key: K, value: JournalDraft[K]) {
     if (!active.current() || current.current.date !== date) return;
@@ -84,6 +83,7 @@ export function useJournalDraft(date: string, log: DailyLog | null) {
 
   const canSwitch = async () =>
     !current.current.dirty ||
+    (!confirmPersisted && current.current.persisted) ||
     askConfirm({
       title: "切换日期",
       message: current.current.persisted ? "切换日期？这一天的草稿已保存在本机，回来时会自动恢复。" : "草稿保存失败，切换日期将丢失当前输入。仍要切换吗？",

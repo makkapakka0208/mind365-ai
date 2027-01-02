@@ -48,7 +48,7 @@ export function BookCover({ book }: { book: Pick<ReadingBook, "book_id" | "title
   );
 }
 
-export function ReadingResumeCard() {
+export function ReadingResumeCard({ compact = false, refreshVersion = 0 }: { compact?: boolean; refreshVersion?: number }) {
   const { user, loading, source } = useReadingSource();
   const localBooks = useBooks();
   const owner = source === "sync" ? user?.id : undefined;
@@ -66,7 +66,7 @@ export function ReadingResumeCard() {
       }
     })();
     return () => abort.abort();
-  }, [owner]);
+  }, [owner, refreshVersion]);
 
   if (loading) return null;
   const synced = recent && recent.owner === owner ? recent.book : null;
@@ -76,13 +76,13 @@ export function ReadingResumeCard() {
   if (!book) return null;
 
   return (
-    <section className={styles.resume} aria-label="继续阅读">
+    <section className={compact ? `${styles.resume} ${styles.resumeCompact}` : styles.resume} aria-label="继续阅读">
       <h2 className={styles.label}>继续阅读</h2>
       <Link href={synced ? "/library#reading-room" : "/library#bookshelf"} className={styles.resumeCard}>
         <BookCover key={book.book_id} book={book} />
         <div className="min-w-0">
-          <h3 className={styles.resumeTitle}>{book.title}</h3>
-          {synced?.current_chapter?.chapterTitle && <p className={styles.meta}>{synced.current_chapter.chapterTitle}</p>}
+          <h3 className={styles.resumeTitle} title={compact ? book.title : undefined}>{book.title}</h3>
+          {!compact && synced?.current_chapter?.chapterTitle && <p className={styles.meta}>{synced.current_chapter.chapterTitle}</p>}
           <BookProgress book={book} />
         </div>
         <ChevronRight size={17} aria-hidden="true" />

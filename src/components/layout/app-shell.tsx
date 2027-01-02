@@ -63,6 +63,7 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <div
       className="v5-page-bg shell-viewport relative overflow-hidden"
+      data-overview={pathname === "/" || undefined}
       style={{ color: "var(--v5-ink)", "--glass-photo": background ? `url("${background}")` : undefined } as CSSProperties}
     >
       <div className="shell-frame mx-auto flex h-full w-full max-w-[1500px]">
@@ -71,7 +72,7 @@ export function AppShell({ children }: AppShellProps) {
           aria-label="主导航"
           className="shell-chrome hidden h-full shrink-0 flex-col md:flex"
           style={{
-            width: 240,
+            width: "var(--shell-sidebar-width, 240px)",
             background: "transparent",
             padding: "24px 16px",
           }}
@@ -127,12 +128,12 @@ export function AppShell({ children }: AppShellProps) {
                     gap: 12,
                     padding: "10px 12px",
                     borderRadius: 10,
-                    border: active ? "1px solid var(--v5-rule)" : "1px solid transparent",
+                    border: active ? "1px solid var(--shell-nav-border, var(--v5-rule))" : "1px solid transparent",
                     fontFamily: "var(--v5-serif)",
                     fontSize: 14.5,
                     fontWeight: active ? 500 : 400,
                     background: active ? "var(--v5-nav-active-bg)" : "transparent",
-                    boxShadow: active ? "var(--v5-nav-active-shadow)" : "none",
+                    boxShadow: active ? "var(--shell-nav-active-shadow, var(--v5-nav-active-shadow))" : "none",
                     color: active ? "var(--v5-ink)" : "var(--v5-ink2)",
                     transition:
                       "background var(--v5-dur-fast) var(--v5-ease), color var(--v5-dur-fast) var(--v5-ease)",

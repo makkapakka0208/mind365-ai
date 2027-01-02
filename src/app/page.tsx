@@ -1,14 +1,19 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 import { DiaryBookModalPortal, FeaturedBookPreview } from "@/components/dashboard/featured-book-preview";
-import { HomeCheckIn } from "@/components/dashboard/glass-home-stats";
+import { HomeCalendar } from "@/components/dashboard/glass-home-stats";
+import { HomeDateWeather } from "@/components/dashboard/home-date-weather";
+import { HomeDesktopHeader } from "@/components/dashboard/home-desktop-header";
+import { HomeJournal } from "@/components/dashboard/home-journal";
 import { HomeTodoCard } from "@/components/dashboard/home-todo-card";
 import { getYearStats, YearDial } from "@/components/dashboard/time-hero";
-import { TodayNote, TodaySection } from "@/components/dashboard/today-section";
+import { HomeProgressSummary, TodaySection } from "@/components/dashboard/today-section";
+import { HomeHabitCard } from "@/components/habits/habit-quick";
 import { ReadingResumeCard } from "@/components/library/reading-sync-section";
 import { RestPlanHomeCard } from "@/components/rest-plan/rest-plan-board";
 import { CountUp } from "@/components/ui/count-up";
@@ -16,16 +21,12 @@ import { PageTransition } from "@/components/ui/page-transition";
 import { Panel } from "@/components/ui/panel";
 import { sortLogsByDate } from "@/lib/analytics";
 import { toISODate } from "@/lib/date";
+import { refreshLifePathState } from "@/lib/life-path-storage";
+import { refreshDailyLogs, refreshQuotes, refreshTodos } from "@/lib/storage";
 import { useDailyLogsStore, useQuotesStore, useTimeEntriesStore } from "@/lib/storage-store";
+import { useMobileViewport, useThemeTint } from "@/lib/theme-colors";
+import { useJournalDraft } from "@/lib/use-journal-draft";
 import type { Quote } from "@/types";
-
-function getGreeting(date: Date) {
-  const hour = date.getHours();
-  if (hour < 5) return "Good night";
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
 
 const SERIF = '"Noto Serif SC", "Songti SC", serif';
 
@@ -92,14 +93,21 @@ function getDailyQuote(quotes: Quote[], today: Date): Quote | null {
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const logs = useDailyLogsStore();
   const quotes = useQuotesStore();
   const timeEntries = useTimeEntriesStore();
+  const compactOverview = useThemeTint() === "glass";
+  const mobile = useMobileViewport();
   const [now, setNow] = useState(() => new Date());
   const [activeIndex, setActiveIndex] = useState(0);
   const [diaryModalId, setDiaryModalId] = useState<string | null>(null);
+  const [calendarDate, setCalendarDate] = useState<string | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const today = toISODate(now);
-  const todayLog = logs.find((log) => log.date === today);
+  const focusDate = mobile ? today : calendarDate ?? today;
+  const focusLog = logs.find((log) => log.date === focusDate) ?? null;
+  const journal = useJournalDraft(focusDate, focusLog, false);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
@@ -118,32 +126,19 @@ export default function HomePage() {
     setActiveIndex((index) => (Math.min(index, count - 1) + count + offset) % count);
   }
 
-  return (
-    <PageTransition className="home-dashboard">
-      <header className="glass-home-heading">
-        <h1 lang="en" suppressHydrationWarning>{getGreeting(now)}</h1>
-      </header>
+  async function pickDate(date: string) {
+    if (!(await journal.canSwitch())) return;
+    if (mobile) router.push(`/daily-log?date=${date}`);
+    else setCalendarDate(date);
+  }
 
-      <div className="home-overview">
-        <div className="home-calendar-area">
-          <HomeCheckIn logs={logs} today={today} />
-        </div>
-        <div className="home-overview-side">
-          <div className="glass-home-duo">
-            <TodayNote log={todayLog} />
-            <HomeTodoCard />
-          </div>
-          <ReadingResumeCard />
-          {dailyQuote && (
-            <figure className="home-quote">
-              <blockquote>{dailyQuote.text}</blockquote>
-              {dailyQuote.author && <figcaption>{dailyQuote.author}</figcaption>}
-            </figure>
-          )}
-        </div>
-      </div>
+  async function refreshOverview() {
+    await Promise.all([refreshDailyLogs({ force: true }), refreshTodos(), refreshQuotes(), refreshLifePathState()]);
+    setRefreshVersion((value) => value + 1);
+  }
 
-      <TodaySection onOpenLog={setDiaryModalId} />
+  const more = (
+    <>
       <div className="home-planning">
         <HomePendulumCard />
         <RestPlanHomeCard />
@@ -163,6 +158,58 @@ export default function HomePage() {
             </div>
           )}
         </Panel>
+      )}
+    </>
+  );
+
+  return (
+    <PageTransition className={mobile ? "home-dashboard home-mobile" : "home-dashboard home-desktop"}>
+      {mobile ? (
+        <>
+          <HomeDateWeather date={today} />
+          <HomeJournal key={today} date={today} log={focusLog} journal={journal} />
+        </>
+      ) : (
+        <HomeDesktopHeader key={focusDate} now={now} logs={allLogsSorted} hasLog={!!focusLog}
+          journal={journal} onOpenLog={setDiaryModalId} onRefresh={refreshOverview} />
+      )}
+
+      <div className="home-overview">
+        <div className="home-calendar-area">
+          <HomeCalendar key={mobile ? "mobile" : "desktop"} collapsible={!mobile || compactOverview} defaultMonth={!mobile}
+            logs={logs} date={focusDate} onPick={pickDate} />
+          {!mobile && <HomeHabitCard today={today} strip />}
+        </div>
+        <div className="home-overview-side">
+          <div className="glass-home-duo">
+            {mobile ? <HomeHabitCard today={today} /> : <HomeJournal key={focusDate} compact date={focusDate} log={focusLog} journal={journal} />}
+            <HomeTodoCard showQuickAdd={!mobile} />
+          </div>
+          {mobile && compactOverview && <HomeProgressSummary today={today} />}
+          <ReadingResumeCard compact={!mobile} refreshVersion={refreshVersion} />
+          {dailyQuote && (mobile ? (
+            <figure className="home-quote">
+              <blockquote>{dailyQuote.text}</blockquote>
+              {dailyQuote.author && <figcaption>{dailyQuote.author}</figcaption>}
+            </figure>
+          ) : (
+            <details className="home-quote-detail">
+              <summary title={dailyQuote.text}>{dailyQuote.text}</summary>
+              <figure className="home-quote">
+                <blockquote>{dailyQuote.text}</blockquote>
+                {dailyQuote.author && <figcaption>{dailyQuote.author}</figcaption>}
+              </figure>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <TodaySection desktop={!mobile} compactProgress={mobile && compactOverview} onOpenLog={setDiaryModalId} />
+      {mobile ? more : (
+        <details className="home-more">
+          <summary>更多概览 <ChevronDown size={15} aria-hidden="true" /></summary>
+          {more}
+        </details>
       )}
 
       <DiaryBookModalPortal

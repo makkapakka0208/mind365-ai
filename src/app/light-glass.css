@@ -141,6 +141,10 @@ html[data-tint="light"] .streak-month-day[aria-current="date"] span {
 
 .theme-setting-emoji { display: none; }
 
+html[data-tint="light"]:not([data-look-card]) .home-mobile .home-journal-card {
+  background: linear-gradient(140deg, rgba(255, 255, 255, .94), rgba(225, 243, 254, .9));
+}
+
 html[data-tint="light"] .theme-setting-icon > :first-child { display: none; }
 
 html[data-tint="light"] .theme-setting-icon > .theme-setting-emoji {
@@ -148,10 +152,32 @@ html[data-tint="light"] .theme-setting-icon > .theme-setting-emoji {
   font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
 }
 
-html[data-tint="light"] .m-tab-emoji {
-  font: 21px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+html[data-tint="light"] .m-tab-bar a:not([data-central]) .m-tab-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(32, 53, 70, .55);
+  color: #fff;
 }
 
-html[data-tint="light"] .m-tab-bar a[data-central] .m-tab-emoji {
-  font-size: 27px;
+html[data-tint="light"] .m-tab-bar a:not([data-central]) .m-tab-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+
+html[data-tint="light"] .m-tab-bar a:not([data-central])[aria-current="page"] .m-tab-icon {
+  background: rgba(32, 53, 70, .74);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .38);
+}
+
+html[data-tint="light"] .m-tab-bar a[data-central] .m-tab-icon {
+  border-radius: 20px;
+  background: #607784;
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(42, 57, 65, .22), inset 0 0 0 1px rgba(255, 255, 255, .55);
+}
+
+html[data-tint="light"] .m-tab-bar a[data-central][aria-current="page"] .m-tab-icon {
+  box-shadow: 0 0 0 2px rgba(32, 53, 70, .44), 0 5px 14px rgba(42, 57, 65, .22);
 }

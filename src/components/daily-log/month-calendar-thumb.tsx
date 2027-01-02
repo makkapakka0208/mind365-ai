@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 
 import { getTodayISODate, parseISODate, toISODate } from "@/lib/date";
 import type { DailyLog } from "@/types";
@@ -38,6 +38,23 @@ type Cell =
       mood: number | null;
     };
 
+function calendarDay(date: Date, viewingDate: string, today: string, moods: Map<string, number>): Cell {
+  const iso = toISODate(date);
+  return {
+    kind: "day",
+    date: iso,
+    day: date.getDate(),
+    isToday: iso === today,
+    isFuture: iso > today,
+    isViewing: iso === viewingDate,
+    mood: moods.get(iso) ?? null,
+  };
+}
+
+function shiftDay(date: Date, days: number) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
 function buildMonthGrid(
   cursorYear: number,
   cursorMonth: number,
@@ -55,16 +72,7 @@ function buildMonthGrid(
     cells.push({ kind: "blank" });
   }
   for (let day = 1; day <= daysInMonth; day += 1) {
-    const date = toISODate(new Date(cursorYear, cursorMonth - 1, day));
-    cells.push({
-      kind: "day",
-      date,
-      day,
-      isToday: date === todayIso,
-      isFuture: date > todayIso,
-      isViewing: date === viewingDate,
-      mood: moodByDate.get(date) ?? null,
-    });
+    cells.push(calendarDay(new Date(cursorYear, cursorMonth - 1, day), viewingDate, todayIso, moodByDate));
   }
   while (cells.length % 7 !== 0) cells.push({ kind: "blank" });
   return cells;
@@ -75,6 +83,8 @@ interface MonthCalendarThumbProps {
   viewingDate: string;
   onPick: (date: string) => void;
   fullMonth?: boolean;
+  collapsible?: boolean;
+  defaultMonth?: boolean;
 }
 
 function CalendarSprig({ right = false }: { right?: boolean }) {
@@ -101,14 +111,23 @@ export function MonthCalendarThumb({
   viewingDate,
   onPick,
   fullMonth = false,
+  collapsible = false,
+  defaultMonth = false,
 }: MonthCalendarThumbProps) {
   const todayIso = getTodayISODate();
   const today = parseISODate(todayIso);
   const viewingDateObj = parseISODate(viewingDate);
-  const [cursor, setCursor] = useState<{ year: number; month: number }>({
-    year: viewingDateObj.getFullYear(),
-    month: viewingDateObj.getMonth() + 1,
-  });
+  const [monthCursor, setMonthCursor] = useState<Date | null>(null);
+  const [weekCursor, setWeekCursor] = useState<Date | null>(null);
+  const [monthExpanded, setMonthExpanded] = useState(defaultMonth);
+  const daysId = useId();
+  const compact = fullMonth && collapsible;
+  const showWeek = compact && !monthExpanded;
+  const weekDate = weekCursor ?? viewingDateObj;
+  const monthDate = monthCursor ?? viewingDateObj;
+  const cursor = showWeek ? weekDate : monthDate;
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
 
   const [mobileExpanded, setMobileExpanded] = useState(false);
 
@@ -118,12 +137,14 @@ export function MonthCalendarThumb({
     return m;
   }, [logs]);
 
-  const cells = buildMonthGrid(cursor.year, cursor.month, viewingDate, todayIso, moodByDate, fullMonth);
+  const weekStart = shiftDay(weekDate, -weekDate.getDay());
+  const cells = showWeek
+    ? Array.from({ length: 7 }, (_, i) => calendarDay(shiftDay(weekStart, i), viewingDate, todayIso, moodByDate))
+    : buildMonthGrid(year, month + 1, viewingDate, todayIso, moodByDate, fullMonth);
 
   function getCurrentWeekCells() {
     const viewingInCursor =
-      viewingDateObj.getFullYear() === cursor.year &&
-      viewingDateObj.getMonth() + 1 === cursor.month;
+      viewingDateObj.getFullYear() === year && viewingDateObj.getMonth() === month;
     if (viewingInCursor) {
       const idx = cells.findIndex((c) => c.kind === "day" && c.date === viewingDate);
       if (idx >= 0) {
@@ -132,53 +153,45 @@ export function MonthCalendarThumb({
       }
     }
 
-    const monIdx = mondayFirstIndex(viewingDateObj.getDay());
-    const weekCells: Cell[] = [];
-    for (let i = 0; i < 7; i += 1) {
-      const d = new Date(viewingDateObj);
-      d.setDate(viewingDateObj.getDate() - monIdx + i);
-      const iso = toISODate(d);
-      weekCells.push({
-        kind: "day",
-        date: iso,
-        day: d.getDate(),
-        isToday: iso === todayIso,
-        isFuture: iso > todayIso,
-        isViewing: iso === viewingDate,
-        mood: moodByDate.get(iso) ?? null,
-      });
-    }
-    return weekCells;
+    const monday = shiftDay(viewingDateObj, -mondayFirstIndex(viewingDateObj.getDay()));
+    return Array.from({ length: 7 }, (_, i) => calendarDay(shiftDay(monday, i), viewingDate, todayIso, moodByDate));
   }
 
-  const canGoNextMonth =
-    cursor.year < today.getFullYear() ||
-    (cursor.year === today.getFullYear() && cursor.month < today.getMonth() + 1);
+  const canGoNext = showWeek
+    ? toISODate(shiftDay(weekStart, 6)) < todayIso
+    : year < today.getFullYear() || (year === today.getFullYear() && month < today.getMonth());
 
-  const goPrev = () => {
-    setCursor((c) => {
-      const m = c.month - 1;
-      return m < 1 ? { year: c.year - 1, month: 12 } : { year: c.year, month: m };
-    });
-  };
+  function turn(offset: number) {
+    if (offset > 0 && !canGoNext) return;
+    if (showWeek) {
+      const next = shiftDay(weekDate, offset * 7);
+      setWeekCursor(next > today ? null : next);
+    } else {
+      setMonthCursor(new Date(year, month + offset, 1));
+    }
+  }
 
-  const goNext = () => {
-    if (!canGoNextMonth) return;
-    setCursor((c) => {
-      const m = c.month + 1;
-      return m > 12 ? { year: c.year + 1, month: 1 } : { year: c.year, month: m };
-    });
-  };
+  function togglePeriod() {
+    const viewingInMonth = year === viewingDateObj.getFullYear() && month === viewingDateObj.getMonth();
+    if (showWeek) {
+      setMonthCursor(new Date(year, month, 1));
+    } else if (defaultMonth && viewingInMonth) {
+      setWeekCursor(null);
+    } else if (weekDate.getFullYear() !== year || weekDate.getMonth() !== month) {
+      setWeekCursor(viewingInMonth ? null : new Date(year, month, 1));
+    }
+    setMonthExpanded(showWeek);
+  }
 
   return (
     <div className={fullMonth ? "streak-month" : "daily-log-calendar"} role={fullMonth ? "group" : undefined}
-      aria-label={fullMonth ? "日历" : undefined}>
-      {fullMonth && <><CalendarSprig /><CalendarSprig right /><CalendarStar /><CalendarStar lower /></>}
+      aria-label={fullMonth ? "日历" : undefined} data-view={compact ? (showWeek ? "week" : "month") : undefined}>
+      {fullMonth && !compact && <><CalendarSprig /><CalendarSprig right /><CalendarStar /><CalendarStar lower /></>}
       <div className={fullMonth ? "streak-month-heading" : "flex items-start justify-between"}>
         <button
-          aria-label="上一个月"
+          aria-label={showWeek ? "上一周" : "上一个月"}
           className="daily-log-calendar-arrow"
-          onClick={goPrev}
+          onClick={() => turn(-1)}
           type="button"
         >
           <ChevronLeft size={18} />
@@ -186,37 +199,44 @@ export function MonthCalendarThumb({
 
         {fullMonth ? (
           <div className="streak-month-name" aria-live="polite">
-            <span lang="en">{MONTH_EN[cursor.month - 1]}</span>
-            {cursor.year !== today.getFullYear() && <span className="streak-month-year">{cursor.year}</span>}
+            <span lang="en">{MONTH_EN[month]}</span>
+            {year !== today.getFullYear() && <span className="streak-month-year">{year}</span>}
           </div>
         ) : (
           <div className="text-center">
             <div className="text-[24px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v5-ink)" }}>
-              {cursor.year} 年 {cursor.month} 月
+              {year} 年 {month + 1} 月
             </div>
             <div className="mt-1 text-xs italic" style={{ color: "var(--v5-ink3)" }}>
-              {MONTH_EN[cursor.month - 1]}, {canGoNextMonth ? "remembered" : "in passing"}
+              {MONTH_EN[month]}, {canGoNext ? "remembered" : "in passing"}
             </div>
           </div>
         )}
 
         <button
-          aria-label="下一个月"
+          aria-label={showWeek ? "下一周" : "下一个月"}
           className="daily-log-calendar-arrow disabled:cursor-not-allowed disabled:opacity-30"
-          disabled={!canGoNextMonth}
-          onClick={goNext}
+          disabled={!canGoNext}
+          onClick={() => turn(1)}
           type="button"
         >
           <ChevronRight size={18} />
         </button>
-        {fullMonth && (
+        {compact ? (
+          <button type="button" className="streak-month-toggle" aria-expanded={monthExpanded} aria-controls={daysId} onClick={togglePeriod}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z" />
+            </svg>
+            {showWeek ? "月视图" : "周视图"}
+          </button>
+        ) : fullMonth && (
           <svg className="streak-month-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
             <path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z" />
           </svg>
         )}
       </div>
 
-      {fullMonth && (
+      {fullMonth && !compact && (
         <svg className="streak-month-flourish" viewBox="0 0 320 14" aria-hidden="true">
           <path d="M8 7h128M184 7h128" stroke="currentColor" strokeWidth=".8" />
           <path d="M160 1l3 6-3 6-3-6z" fill="currentColor" />
@@ -224,15 +244,15 @@ export function MonthCalendarThumb({
           <circle cx="174" cy="7" r="1.6" fill="currentColor" />
         </svg>
       )}
-      <div className={fullMonth ? "streak-month-weekdays" : "mt-7 grid grid-cols-7 gap-2 text-center text-xs font-medium"} style={{ color: "var(--v5-ink3)" }}>
+      <div className={fullMonth ? "streak-month-weekdays" : "mt-7 grid grid-cols-7 gap-2 text-center text-xs font-medium"} style={fullMonth ? undefined : { color: "var(--v5-ink3)" }}>
         {(fullMonth ? HOME_WEEKDAYS : WEEKDAYS).map((w, index) => (
           <div key={index} aria-label={fullMonth ? "星期" + "日一二三四五六"[index] : undefined}>{w}</div>
         ))}
       </div>
 
-      <div className={fullMonth ? "streak-month-days" : "mt-3 hidden grid-cols-7 gap-2 md:grid"}>
+      <div id={daysId} className={fullMonth ? "streak-month-days" : "mt-3 hidden grid-cols-7 gap-2 md:grid"}>
         {cells.map((cell, i) => (
-          <CalendarCell cell={cell} key={`m-${i}`} onPick={onPick} fullMonth={fullMonth} />
+          <CalendarCell cell={cell} key={`m-${i}`} onPick={onPick} fullMonth={fullMonth} selectable={defaultMonth} />
         ))}
       </div>
 
@@ -261,10 +281,12 @@ function CalendarCell({
   cell,
   onPick,
   fullMonth = false,
+  selectable = false,
 }: {
   cell: Cell;
   onPick: (date: string) => void;
   fullMonth?: boolean;
+  selectable?: boolean;
 }) {
   if (cell.kind === "blank") {
     return <div aria-hidden="true" className={fullMonth ? undefined : "aspect-square"} />;
@@ -277,9 +299,11 @@ function CalendarCell({
     return (
       <button
         aria-current={cell.isToday ? "date" : undefined}
+        aria-pressed={selectable ? isViewing : undefined}
         aria-label={`查看 ${date}${hasMood ? "，有记录" : ""}`}
         className="streak-month-day"
         data-recorded={hasMood || undefined}
+        data-viewing={isViewing || undefined}
         disabled={isFuture}
         onClick={() => onPick(date)}
         type="button"

@@ -23,7 +23,7 @@ function dueBadge(due: string): { label: string; color: string } | null {
   return { label: `${Number(mm)}/${Number(dd)}`, color: "var(--m-ink3)" };
 }
 
-export function HomeTodoCard() {
+export function HomeTodoCard({ showQuickAdd = false }: { showQuickAdd?: boolean }) {
   const todos = useTodosStore();
   const [text, setText] = useState("");
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -48,7 +48,7 @@ export function HomeTodoCard() {
       </Link>
 
       {/* Quick add */}
-      {(quickAddOpen || active.length > 0) && <form onSubmit={onSubmit} className="mb-3 flex items-center gap-2">
+      {(showQuickAdd || quickAddOpen || active.length > 0) && <form onSubmit={onSubmit} className="mb-3 flex items-center gap-2">
         <input
           ref={input}
           aria-label="新增待办"
@@ -76,7 +76,7 @@ export function HomeTodoCard() {
       </form>}
 
       {/* List */}
-      {active.length === 0 && !quickAddOpen ? (
+      {active.length === 0 && !quickAddOpen && !showQuickAdd ? (
         <button
           type="button"
           className="glass-todo-empty"

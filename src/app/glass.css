@@ -362,6 +362,18 @@ html[data-tint="glass"] .home-greeting-particles {
       var(--glass-dock-glow), inset 0 1px 0 rgba(255, 255, 255, .5);
   }
 
+  html[data-tint="glass"] .m-tab-bar a[data-central] .m-tab-icon {
+    --record-tone: color-mix(in srgb, var(--glass-dock-accent) 67%, #777582);
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--record-tone) 83%, white), var(--record-tone));
+    color: var(--look-accent-ink, #312a38);
+    box-shadow: 0 4px 12px rgba(21, 24, 35, .22), inset 0 0 0 1px rgba(255, 239, 249, .31);
+  }
+
+  html[data-tint="glass"] .m-tab-bar a[data-central][aria-current="page"] .m-tab-icon {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--glass-dock-accent) 28%, transparent),
+      0 4px 12px rgba(21, 24, 35, .25), inset 0 0 0 1px rgba(255, 239, 249, .4);
+  }
+
   html[data-tint="glass"] .library-tabs button {
     gap: 4px !important;
   }

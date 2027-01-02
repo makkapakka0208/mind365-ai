@@ -362,7 +362,7 @@ function DailyLogInner() {
                 />
               </section>
 
-              <section className="mt-8">
+              <section className="daily-log-entry-anchor mt-8" id="journal-writing">
                 <Textarea
                   className="daily-log-textarea"
                   onChange={(event) => setThoughts(event.target.value)}
@@ -447,7 +447,7 @@ function DailyLogInner() {
 
               {/* 标签 + 照片：左右两个框，内容压紧 */}
               <div className="mt-6 grid gap-4 lg:grid-cols-2">
-                <section className="daily-log-soft-panel" style={{ padding: "14px 16px" }}>
+                <section className="daily-log-entry-anchor daily-log-soft-panel" id="journal-photos" style={{ padding: "14px 16px" }}>
                   <label className="v5-eyebrow mb-2 block" htmlFor="journal-tags">标签</label>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

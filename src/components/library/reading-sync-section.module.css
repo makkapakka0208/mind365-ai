@@ -216,6 +216,22 @@
   color: var(--v5-accent);
 }
 
+.resumeCompact .resumeCard {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  padding: 8px 11px;
+  border-color: var(--overview-edge, var(--v5-rule));
+  background: var(--overview-paper, var(--v5-card));
+}
+
+.resumeCompact .resumeTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resumeCompact .featureProgress progress { height: 3px; }
+.resumeCompact .featureProgress progress[value="0"] { visibility: hidden; }
+
 .cover {
   position: relative;
   display: grid;
