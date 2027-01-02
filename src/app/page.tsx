@@ -35,14 +35,12 @@ import {
   parseReadingHours,
   sortLogsByDate,
 } from "@/lib/analytics";
-import { useWeeklyTargets } from "@/lib/weekly-targets";
 import { getTodayISODate, parseISODate, toISODate } from "@/lib/date";
 import {
   getAllTimeBestStreak,
   getFocusInsight,
   getMonthEndPrompt,
   getMoodInsight,
-  getReadingInsight,
   getReviewBadge,
   getStreakInsight,
 } from "@/lib/home-insights";
@@ -252,44 +250,6 @@ function MoodSparkline({ values }: { values: number[] }) {
         return <circle cx={x} cy={y} fill="rgba(165,106,67,1)" key={`${value}-${index}`} r="3.5" />;
       })}
     </svg>
-  );
-}
-
-function ProgressRing({
-  current,
-  target,
-  label,
-}: {
-  current: number;
-  target: number;
-  label: string;
-}) {
-  const progress = Math.max(0, Math.min(100, Math.round((current / target) * 100)));
-
-  return (
-    <div className="flex items-center gap-4">
-      <div
-        className="grid h-[76px] w-[76px] place-items-center rounded-full"
-        style={{
-          background: `conic-gradient(var(--m-accent) ${progress * 3.6}deg, rgba(139,94,60,0.08) 0deg)`,
-        }}
-      >
-        <div className="grid h-[58px] w-[58px] place-items-center rounded-full bg-[var(--m-base-light)]">
-          <span className="text-sm font-semibold" style={{ color: "var(--m-ink)" }}>
-            {progress}%
-          </span>
-        </div>
-      </div>
-
-      <div>
-        <div className="text-sm font-medium" style={{ color: "var(--m-ink)" }}>
-          {label}
-        </div>
-        <div className="mt-1 text-sm" style={{ color: "var(--m-ink3)" }}>
-          本周目标 {target}h
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -921,7 +881,6 @@ export default function HomePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [timeDialogType, setTimeDialogType] = useState<TimeEntry["type"] | null>(null);
   const [diaryModalId, setDiaryModalId] = useState<string | null>(null);
-  const { weeklyStudyTarget, weeklyReadingTarget } = useWeeklyTargets();
   const today = toISODate(now);
 
   useEffect(() => {
@@ -951,8 +910,11 @@ export default function HomePage() {
   const allTimeBest = useMemo(() => getAllTimeBestStreak(logs), [logs]);
   const streakInsight = useMemo(() => getStreakInsight(logs, streak, allTimeBest), [logs, streak, allTimeBest]);
   const moodInsight = useMemo(() => getMoodInsight(logs), [logs]);
-  const focusInsight = useMemo(() => getFocusInsight(logs, timeEntries, weeklyStudyTarget), [logs, timeEntries, weeklyStudyTarget]);
-  const readingInsight = useMemo(() => getReadingInsight(logs, quotes, timeEntries, weeklyReadingTarget), [logs, quotes, timeEntries, weeklyReadingTarget]);
+  const focusInsight = useMemo(() => getFocusInsight(logs, timeEntries), [logs, timeEntries]);
+  const weeklyExcerptCount = weeklyQuotes.filter((quote) => quote.text.trim()).length;
+  const readingInsight = weeklyExcerptCount > 0
+    ? `本周收录 ${weeklyExcerptCount} 条摘录`
+    : weeklySummary.totalReadingHours > 0 ? "本周已有阅读记录" : "本周还没有阅读记录";
   // 复盘提示：做过本周 / 本月复盘就不再提示；复盘记录存在本地，只在浏览器里判断
   const reviewReports = useReviewReportsStore();
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -1125,9 +1087,7 @@ export default function HomePage() {
               title="学习时长"
               unit="h"
               value={weeklySummary.totalStudyHours.toFixed(1)}
-            >
-              <ProgressRing current={weeklySummary.totalStudyHours} label="专注进度" target={weeklyStudyTarget} />
-            </DashboardCard>
+            />
 
             <DashboardCard
               action={
@@ -1141,9 +1101,7 @@ export default function HomePage() {
               title="阅读时长"
               unit="h"
               value={weeklySummary.totalReadingHours.toFixed(1)}
-            >
-              <ProgressRing current={weeklySummary.totalReadingHours} label="阅读进度" target={weeklyReadingTarget} />
-            </DashboardCard>
+            />
           </div>}
 
           {/* Mobile trends section */}
@@ -1215,9 +1173,7 @@ export default function HomePage() {
                 title="学习时长"
                 unit="h"
                 value={weeklySummary.totalStudyHours.toFixed(1)}
-              >
-                <ProgressRing current={weeklySummary.totalStudyHours} label="专注进度" target={weeklyStudyTarget} />
-              </V5KpiCard>
+              />
 
               <V5KpiCard
                 description={readingInsight}
@@ -1227,9 +1183,7 @@ export default function HomePage() {
                 title="阅读时长"
                 unit="h"
                 value={weeklySummary.totalReadingHours.toFixed(1)}
-              >
-                <ProgressRing current={weeklySummary.totalReadingHours} label="阅读进度" target={weeklyReadingTarget} />
-              </V5KpiCard>
+              />
             </div>
 
             {/* 时间摆 · TimeHero (per timehero-spec) */}

@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { useWeeklyTargets } from "@/lib/weekly-targets";
 import { getNextAction } from "@/lib/home-insights";
 import { isReviewDone } from "@/lib/review-reflection";
-import { useDailyLogsStore, useQuotesStore, useReviewReportsStore, useTimeEntriesStore } from "@/lib/storage-store";
+import { useDailyLogsStore, useReviewReportsStore } from "@/lib/storage-store";
 
 // Tone variants — each maps to a pill background + eyebrow label + CTA color
 // so the card changes look based on getNextAction's `tone` field (warm / alert / info).
@@ -37,17 +36,14 @@ const TONE_VARIANTS = {
 //   • warm   — gentle nudge: write today / keep streak / on-track default
 export function SmartActionCard() {
   const logs = useDailyLogsStore();
-  const quotes = useQuotesStore();
-  const timeEntries = useTimeEntriesStore();
-  const { weeklyStudyTarget, weeklyReadingTarget } = useWeeklyTargets();
   const reviewReports = useReviewReportsStore();
   const action = useMemo(() => {
     const now = new Date();
-    return getNextAction(logs, quotes, timeEntries, now, weeklyStudyTarget, weeklyReadingTarget, {
+    return getNextAction(logs, now, {
       week: isReviewDone("week", now, reviewReports),
       month: isReviewDone("month", now, reviewReports),
     });
-  }, [logs, quotes, timeEntries, weeklyStudyTarget, weeklyReadingTarget, reviewReports]);
+  }, [logs, reviewReports]);
   const variant = TONE_VARIANTS[action.tone];
 
   return (

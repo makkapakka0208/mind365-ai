@@ -22,7 +22,6 @@ import {
   getQuoteReadingHours,
   sortLogsByDate,
 } from "@/lib/analytics";
-import { useWeeklyTargets } from "@/lib/weekly-targets";
 import { getMonthRange, getTodayISODate, getWeekRange, parseISODate, toISODate } from "@/lib/date";
 import { saveReviewReport } from "@/lib/storage";
 import { useQuotesStore, useSyncedDailyLogs, useTimeEntriesStore, useTodosStore } from "@/lib/storage-store";
@@ -262,7 +261,6 @@ export default function ReviewHubPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [savedMode, setSavedMode] = useState<ReviewMode | null>(null);
 
-  const goals = useWeeklyTargets();
   const reviewData = useMemo(() => getReviewData(allLogs, mode), [allLogs, mode]);
   const reviewQuotes = useMemo(
     () => (mode === "week" ? getCurrentWeekQuotes(allQuotes) : getCurrentMonthQuotes(allQuotes)),
@@ -426,7 +424,6 @@ export default function ReviewHubPage() {
               <div className="mt-6">
                 <AiReflectionPanel
                   emptyMessage={mode === "week" ? "当前无法生成本周 AI 复盘。" : "当前无法生成本月 AI 复盘。"}
-                  goals={goals}
                   logs={reviewData.logs}
                   period={mode}
                   range={reviewData.range}

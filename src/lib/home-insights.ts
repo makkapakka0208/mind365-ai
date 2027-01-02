@@ -7,19 +7,14 @@
  */
 
 import {
-  computeSummary,
   getCurrentMonthLogs,
   getCurrentWeekLogs,
-  getCurrentWeekQuotes,
   getCurrentWeekTimeEntries,
   parseReadingHours,
   sortLogsByDate,
 } from "@/lib/analytics";
 import { getTodayISODate, parseISODate, toISODate } from "@/lib/date";
-import type { DailyLog, Quote, TimeEntry } from "@/types";
-
-export const STUDY_WEEKLY_TARGET = 10;
-export const READING_WEEKLY_TARGET = 7;
+import type { DailyLog, TimeEntry } from "@/types";
 
 // ── Date helpers ─────────────────────────────────────────────────────────────
 
@@ -111,15 +106,9 @@ export function getMoodInsight(logs: DailyLog[]): string {
 
 const WEEKDAY_CN = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 
-export function getFocusInsight(logs: DailyLog[], timeEntries: TimeEntry[] = [], studyTarget = STUDY_WEEKLY_TARGET): string {
+export function getFocusInsight(logs: DailyLog[], timeEntries: TimeEntry[]): string {
   const thisWeek = getCurrentWeekLogs(logs);
   const weekTimeEntries = getCurrentWeekTimeEntries(timeEntries);
-  const total =
-    thisWeek.reduce((s, l) => s + l.studyHours, 0) +
-    weekTimeEntries.filter((entry) => entry.type === "study").reduce((s, entry) => s + entry.hours, 0);
-  if (total === 0) return "本周还未投入学习时长";
-
-  if (total >= studyTarget) return `已超过本周目标 ${studyTarget}h`;
 
   // Find peak weekday
   const byDay = new Map<string, number>();
@@ -139,25 +128,9 @@ export function getFocusInsight(logs: DailyLog[], timeEntries: TimeEntry[] = [],
   }
   if (peakValue > 0 && peakDate) {
     const wd = WEEKDAY_CN[parseISODate(peakDate).getDay()];
-    return `${wd}最投入 (${peakValue.toFixed(1)}h) · 还差 ${(studyTarget - total).toFixed(1)}h`;
+    return `${wd}学习最多 · ${peakValue.toFixed(1)}h`;
   }
-  return `还差 ${(studyTarget - total).toFixed(1)}h 达本周目标`;
-}
-
-// ── Reading insight ──────────────────────────────────────────────────────────
-
-export function getReadingInsight(logs: DailyLog[], quotes: Quote[], timeEntries: TimeEntry[] = [], readingTarget = READING_WEEKLY_TARGET): string {
-  const weekLogs = getCurrentWeekLogs(logs);
-  const weekQuotes = getCurrentWeekQuotes(quotes);
-  const weekTimeEntries = getCurrentWeekTimeEntries(timeEntries);
-  const summary = computeSummary(weekLogs, weekQuotes, weekTimeEntries);
-  const total = summary.totalReadingHours;
-
-  if (total === 0) return "本周还未开始阅读";
-  const pct = Math.round((total / readingTarget) * 100);
-  if (pct >= 100) return `已超过本周目标 (${pct}%)`;
-  const remaining = readingTarget - total;
-  return `已完成 ${pct}% · 距达标只剩 ${remaining.toFixed(1)}h`;
+  return "本周还没有学习时长记录";
 }
 
 // ── Review reminders ─────────────────────────────────────────────────────────
@@ -212,17 +185,11 @@ export interface NextAction {
  * Priority order:
  *   1. No log today and gap >= 1 day  → 写一条
  *   2. Weekly review window           → 进入复盘
- *   3. Study target far behind        → 进入专注时刻
- *   4. Reading target far behind      → 进入书库
- *   5. Default                        → 写一条新记录
+ *   3. Default                        → 本周主线或写一条新记录
  */
 export function getNextAction(
   logs: DailyLog[],
-  quotes: Quote[],
-  timeEntries: TimeEntry[] = [],
   reference: Date = new Date(),
-  studyTarget = STUDY_WEEKLY_TARGET,
-  readingTarget = READING_WEEKLY_TARGET,
   /** 这个周期是否已经复盘过；做过就不再提示复盘 */
   reviewDone: { week?: boolean; month?: boolean } = {},
 ): NextAction {
@@ -276,41 +243,6 @@ export function getNextAction(
     };
   }
 
-  // 3. Study far behind (more than 60% remaining mid/late week)
-  const weekLogs = getCurrentWeekLogs(logs);
-  const weekTimeEntries = getCurrentWeekTimeEntries(timeEntries, reference);
-  const weekday = reference.getDay() || 7;
-  if (weekday >= 3) {
-    const studyTotal =
-      weekLogs.reduce((s, l) => s + l.studyHours, 0) +
-      weekTimeEntries.filter((entry) => entry.type === "study").reduce((s, entry) => s + entry.hours, 0);
-    const studyRemaining = studyTarget - studyTotal;
-    if (studyRemaining >= 6) {
-      return {
-        message: `本周学习还差 ${studyRemaining.toFixed(1)}h 达标`,
-        ctaLabel: "进入专注时刻 →",
-        ctaHref: "/record",
-        tone: "warm",
-      };
-    }
-  }
-
-  // 4. Reading far behind
-  if (weekday >= 4) {
-    const weekQuotes = getCurrentWeekQuotes(quotes);
-    const summary = computeSummary(weekLogs, weekQuotes, weekTimeEntries);
-    const readingRemaining = readingTarget - summary.totalReadingHours;
-    if (readingRemaining >= 4) {
-      return {
-        message: `本周阅读还差 ${readingRemaining.toFixed(1)}h 达标`,
-        ctaLabel: "翻开灵感书库 →",
-        ctaHref: "/library",
-        tone: "info",
-      };
-    }
-  }
-
-  // 5. Default — already on track
   if (todayLog) {
     return {
       message: "今日已记录 · 节奏正稳",
