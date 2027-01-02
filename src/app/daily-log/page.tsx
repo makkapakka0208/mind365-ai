@@ -5,9 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
 import { MonthCalendarThumb } from "@/components/daily-log/month-calendar-thumb";
+import { TimeEntryActions } from "@/components/daily-log/time-entry-actions";
 import { DiaryBookModalPortal } from "@/components/dashboard/featured-book-preview";
 import { Button } from "@/components/ui/button";
 import { ImageUploader } from "@/components/ui/image-uploader";
+import { MoodChoices, moodFaceForScore } from "@/components/ui/mood-faces";
 import { PageTransition, StaggerItem } from "@/components/ui/page-transition";
 import { Textarea } from "@/components/ui/textarea";
 import { sortLogsByDate } from "@/lib/analytics";
@@ -68,14 +70,6 @@ function computeAlignment(content: string, goals: UserGoal[]): AlignmentResult |
     breakdown: [],
   };
 }
-
-const MOODS = [
-  { emoji: "😔", label: "很低落", value: 2 },
-  { emoji: "😐", label: "平静", value: 4 },
-  { emoji: "🙂", label: "还可以", value: 6 },
-  { emoji: "😊", label: "开心", value: 8 },
-  { emoji: "😄", label: "很好", value: 10 },
-] as const;
 
 function createId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -240,9 +234,7 @@ function DailyLogInner() {
       .filter((tag) => !tagList.includes(tag))
       .slice(0, 6);
   }, [allLogs, tagList]);
-  const activeMood = MOODS.reduce((nearest, item) => (
-    Math.abs(item.value - mood) < Math.abs(nearest.value - mood) ? item : nearest
-  ), MOODS[0]);
+  const activeMood = moodFaceForScore(mood);
 
   useEffect(() => {
     setMessage("");
@@ -359,41 +351,15 @@ function DailyLogInner() {
                 </Button>
               </div>
 
-              <section>
-                <div className="mb-5 flex items-center justify-between gap-3">
-                  <p className="text-sm font-medium" style={{ color: "var(--v5-ink)" }}>
-                    今天的心情
-                  </p>
-                  <span className="text-sm italic" style={{ color: "var(--v5-ink3)" }}>
-                    {activeMood.label} · mood {mood}/10
-                  </span>
-                </div>
-                <div className="grid grid-cols-5 gap-2 sm:gap-3">
-                  {MOODS.map((item) => {
-                    const selected = item.value === activeMood.value;
-                    return (
-                      <button
-                        className="daily-log-mood"
-                        aria-pressed={selected}
-                        key={item.value}
-                        onClick={() => setMood(item.value)}
-                        style={{
-                          background: selected ? "var(--m-paper-hi)" : "var(--m-paper-soft)",
-                          borderColor: selected ? "rgba(var(--v5-accent-rgb), 0.55)" : "var(--v5-rule)",
-                          boxShadow: selected
-                            ? "0 10px 24px rgba(var(--v5-accent-rgb), 0.18)"
-                            : "0 6px 16px rgba(var(--v5-shadow-rgb), 0.05)",
-                        }}
-                        type="button"
-                      >
-                        <span className="block text-lg leading-tight sm:text-2xl">{item.emoji}</span>
-                        <span className="mt-0.5 block whitespace-nowrap text-[11.5px] sm:mt-1.5 sm:text-sm" style={{ color: selected ? "var(--v5-accent)" : "var(--v5-ink3)" }}>
-                          {item.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+              <section aria-label="情绪" className="glass-mood-row">
+                <h2>今天的心情</h2>
+                <MoodChoices
+                  disabled={isFuture || isSaving}
+                  selected={activeMood}
+                  onSelect={({ face, score }) => {
+                    if (face !== activeMood) setMood(score);
+                  }}
+                />
               </section>
 
               <section className="mt-8">
@@ -552,6 +518,7 @@ function DailyLogInner() {
                 </p>
               ) : null}
             </form>
+            {viewingDate === todayIso && <TimeEntryActions />}
           </StaggerItem>
 
           <StaggerItem index={1}>

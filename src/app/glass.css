@@ -147,332 +147,6 @@ html[data-tint="glass"] .home-greeting-particles {
       var(--rain-base);
   }
 
-  html[data-tint="glass"] .glass-home-heading {
-    padding: 1px 2px 0;
-  }
-
-  html[data-tint="glass"] .glass-home-heading h1 {
-    font: italic 500 clamp(32px, 10vw, 36px) / 1.25 var(--glass-display);
-    letter-spacing: -.01em;
-  }
-
-  .glass-mood-row {
-    display: flex;
-    min-height: 50px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 4px 2px;
-  }
-
-  .glass-mood-row h2 {
-    color: var(--v5-ink3);
-    font: 500 13px / 1.2 var(--v5-serif);
-    letter-spacing: .2em;
-    text-transform: uppercase;
-  }
-
-  .glass-mood-toast {
-    position: fixed;
-    z-index: 55;
-    right: 50%;
-    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-    width: max-content;
-    max-width: calc(100vw - 34px);
-    transform: translateX(50%);
-    padding: 9px 15px;
-    border: 1px solid var(--glass-edge);
-    border-radius: 999px;
-    background: var(--glass-bg-strong);
-    color: var(--v5-ink);
-    box-shadow: var(--glass-shadow);
-    font: 500 13px / 1.45 var(--v5-sans);
-    text-align: center;
-    pointer-events: none;
-  }
-
-  .glass-mood-faces {
-    display: flex;
-    flex: none;
-    gap: 6px;
-  }
-
-  .glass-mood-faces button {
-    display: grid;
-    width: 44px;
-    height: 44px;
-    place-items: center;
-    border-radius: 50%;
-  }
-
-  .glass-mood-faces svg {
-    width: 42px;
-    height: 42px;
-    padding: 6px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--look-accent, #d9b8c4) 18%, transparent);
-    color: color-mix(in srgb, var(--look-accent, #d9b8c4) 80%, #fff);
-  }
-
-  .glass-mood-faces button[aria-pressed="true"] svg {
-    background: radial-gradient(circle at 35% 30%, var(--look-accent-hi, #ead0dc), var(--look-accent, #d9b8c4));
-    color: #735668;
-    box-shadow: 0 6px 14px rgba(217, 184, 196, .45);
-    transform: scale(1.06);
-  }
-
-  .streak-month {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: 12px 13px 15px;
-    border: 1px solid rgba(244, 232, 245, .24);
-    border-radius: 19px;
-    background:
-      radial-gradient(circle, rgba(249, 224, 235, .19) 1px, transparent 1.35px) center / 14px 14px,
-      linear-gradient(125deg, rgba(218, 215, 228, .27), rgba(194, 205, 225, .23));
-    box-shadow: inset 0 1px 0 rgba(255, 244, 255, .11), 0 8px 20px rgba(12, 19, 34, .18);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-
-  .streak-month-heading {
-    display: flex;
-    position: relative;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .streak-month-heading button {
-    display: grid;
-    width: 27px;
-    height: 38px;
-    place-items: center;
-    flex: none;
-    border: 0;
-    color: var(--v5-accent);
-  }
-
-  .streak-month-heading button svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .streak-month-name {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    font: italic 500 clamp(24px, 7vw, 31px) / 1.15 var(--glass-display);
-  }
-
-  .streak-month-year {
-    color: var(--v5-ink3);
-    font: 600 12px var(--v5-serif);
-  }
-
-  .streak-month-moon {
-    width: 21px;
-    height: 21px;
-    margin-left: auto;
-    margin-right: 4px;
-    color: var(--look-accent, #e1bcca);
-    flex: none;
-  }
-
-  .streak-month-flourish {
-    display: block;
-    width: 100%;
-    height: 14px;
-    margin: 1px 0 7px;
-    color: var(--look-accent, #ebc9d7);
-    opacity: .62;
-  }
-
-  .streak-sprig,
-  .streak-star {
-    position: absolute;
-    color: var(--look-accent, #ead0dc);
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  .streak-sprig {
-    bottom: -5px;
-    left: -2px;
-    width: 56px;
-    height: 56px;
-    opacity: .56;
-  }
-
-  .streak-sprig-right {
-    right: 8%;
-    left: auto;
-    opacity: .48;
-    transform: scaleX(-1);
-  }
-
-  .streak-star {
-    top: 10px;
-    left: 40%;
-    width: 10px;
-    height: 10px;
-    opacity: .85;
-  }
-
-  .streak-star-lower {
-    top: auto;
-    bottom: 14px;
-    left: auto;
-    right: 23%;
-    width: 8px;
-    height: 8px;
-    opacity: .58;
-  }
-
-  .streak-month-weekdays,
-  .streak-month-days {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    text-align: center;
-  }
-
-  .streak-month-weekdays {
-    padding-bottom: 2px;
-    font: 600 12px / 1.5 var(--v5-serif);
-  }
-
-  .streak-month-day {
-    display: grid;
-    min-height: 38px;
-    place-items: center;
-    color: var(--v5-ink2);
-    font: 500 16px / 1 var(--v5-serif);
-    font-variant-numeric: lining-nums tabular-nums;
-  }
-
-  .streak-month-day span {
-    position: relative;
-    display: grid;
-    width: min(34px, 100%);
-    height: 34px;
-    place-items: center;
-    border-radius: 50%;
-  }
-
-  .streak-month-day[data-recorded] span {
-    background: var(--v5-accent-bg);
-    color: var(--v5-accent-deep);
-  }
-
-  .streak-month-day[data-recorded] span::after {
-    position: absolute;
-    bottom: 3px;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background: currentColor;
-    content: "";
-  }
-
-  .streak-month-day[aria-current="date"] span {
-    background: var(--look-accent, #d9b8c4);
-    color: var(--look-accent-ink, #272129);
-  }
-
-  .streak-month-day:disabled {
-    opacity: .54;
-  }
-
-  .glass-todo-card {
-    position: relative;
-    overflow: hidden;
-    min-height: 155px;
-    background: rgba(106, 112, 137, .24) !important;
-    border-color: var(--v5-rule-strong) !important;
-    box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
-    -webkit-backdrop-filter: blur(7px) saturate(112%);
-    backdrop-filter: blur(7px) saturate(112%);
-  }
-
-  .glass-home-duo {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .glass-home-duo .glass-todo-card {
-    min-width: 0;
-    min-height: 137px;
-    padding: 12px 11px !important;
-    border-radius: 21px;
-  }
-
-  .glass-today-note {
-    display: block;
-    border: 1px solid var(--v5-rule);
-    color: var(--v5-ink2);
-    text-decoration: none;
-  }
-
-  .glass-today-note h2,
-  .glass-home-duo .glass-todo-heading {
-    font: italic 500 clamp(20px, 6.4vw, 27px) / 1.2 var(--glass-display);
-    color: var(--v5-accent);
-  }
-
-  .glass-today-note h2 {
-    margin: 3px 0 11px;
-  }
-
-  .glass-today-note p {
-    overflow-wrap: anywhere;
-    font: 14px / 1.56 var(--v5-serif);
-  }
-
-  .glass-home-duo .glass-todo-heading svg {
-    flex: none;
-    width: 14px;
-  }
-
-  .today-activities:empty {
-    display: none;
-  }
-
-  .glass-todo-card::before {
-    position: absolute;
-    top: -5px;
-    left: 50%;
-    width: 42px;
-    height: 13px;
-    border: 1px solid var(--v5-rule);
-    border-radius: 3px;
-    background: var(--v5-accent-bg);
-    transform: translateX(-50%) rotate(-2deg);
-    pointer-events: none;
-    content: "";
-  }
-
-  .glass-todo-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 44px;
-    margin-bottom: 10px;
-    padding-bottom: 5px;
-    border-bottom: 1px solid var(--v5-rule);
-    color: var(--v5-accent);
-    font: italic 500 30px / 1.15 var(--glass-display);
-  }
-
-  .glass-todo-empty {
-    display: grid;
-    width: 100%;
-    min-height: 62px;
-    place-items: center;
-    color: var(--v5-ink2);
-    font: italic 500 15px / 1.45 var(--v5-serif);
-  }
-
   html[data-tint="glass"] .mobile-library-heading > div {
     margin-bottom: 0;
   }
@@ -600,44 +274,44 @@ html[data-tint="glass"] .home-greeting-particles {
     content: "";
   }
 
-  /* The reading nook's dark floating bar, with Mind365 routes. */
-  html[data-tint="glass"] .m-tab-bar {
-    --glass-dock-accent: var(--look-accent, #d9b8c4);
+  /* The reading nook's floating bar, with Mind365 routes. */
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar {
+    --glass-dock-accent: var(--look-accent, var(--glass-dock-color, #d9b8c4));
     --glass-dock-glow: 0 8px 20px color-mix(in srgb, var(--glass-dock-accent) 45%, transparent);
     right: max(14px, env(safe-area-inset-right, 0px));
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     left: max(14px, env(safe-area-inset-left, 0px));
     align-items: flex-end;
     padding: 6px 6px 7px;
-    border: 1px solid rgba(255, 255, 255, .12);
+    border: 1px solid var(--glass-dock-edge, rgba(255, 255, 255, .12));
     border-radius: 30px;
-    background: rgba(39, 33, 41, .7);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    background: var(--glass-dock-paper, rgba(39, 33, 41, .7));
+    box-shadow: var(--glass-dock-shadow, 0 10px 30px rgba(0, 0, 0, .35));
     -webkit-backdrop-filter: blur(24px) saturate(1.4);
     backdrop-filter: blur(24px) saturate(1.4);
     font-family: var(--v5-sans);
   }
 
-  html[data-tint="glass"] .m-tab-bar a {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a {
     position: relative;
     min-width: 0;
     min-height: 0;
     padding: 6px 0 0;
     gap: 3px;
-    color: #7f7180;
+    color: var(--glass-dock-ink, #7f7180);
   }
 
-  html[data-tint="glass"] .m-tab-bar .m-tab-label {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar .m-tab-label {
     color: inherit;
     font: 400 11.5px / 1.5 var(--v5-sans);
     letter-spacing: .02em;
   }
 
-  html[data-tint="glass"] .m-tab-bar a[aria-current="page"] {
-    color: var(--look-accent-text, #e8cdd8);
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a[aria-current="page"] {
+    color: var(--look-accent-text, var(--glass-dock-active, #e8cdd8));
   }
 
-  html[data-tint="glass"] .m-tab-bar a:not([data-central]) .m-tab-icon {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a:not([data-central]) .m-tab-icon {
     width: 24px;
     height: 24px;
     background: transparent;
@@ -645,13 +319,13 @@ html[data-tint="glass"] .home-greeting-particles {
     box-shadow: none;
   }
 
-  html[data-tint="glass"] .m-tab-bar a:not([data-central]) .m-tab-icon svg {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a:not([data-central]) .m-tab-icon svg {
     width: 24px;
     height: 24px;
     stroke-width: 1.6;
   }
 
-  html[data-tint="glass"] .m-tab-bar a:not([data-central])::after {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a:not([data-central])::after {
     width: 4px;
     height: 4px;
     margin-top: 1px;
@@ -660,18 +334,18 @@ html[data-tint="glass"] .home-greeting-particles {
     content: "";
   }
 
-  html[data-tint="glass"] .m-tab-bar a:not([data-central])[aria-current="page"]::after {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a:not([data-central])[aria-current="page"]::after {
     background: var(--glass-dock-accent);
   }
 
-  html[data-tint="glass"] .m-tab-bar a[data-central] {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a[data-central] {
     flex: none;
     align-self: center;
     width: 64px;
     padding: 0;
   }
 
-  html[data-tint="glass"] .m-tab-bar a[data-central] .m-tab-icon {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a[data-central] .m-tab-icon {
     width: 58px;
     height: 58px;
     margin-top: -30px;
@@ -681,13 +355,13 @@ html[data-tint="glass"] .home-greeting-particles {
     color: #fff;
   }
 
-  html[data-tint="glass"] .m-tab-bar a[data-central] .m-tab-icon svg {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a[data-central] .m-tab-icon svg {
     width: 26px;
     height: 26px;
     stroke-width: 1.8;
   }
 
-  html[data-tint="glass"] .m-tab-bar a[data-central][aria-current="page"] .m-tab-icon {
+  html:is([data-tint="glass"], [data-tint="light"]) .m-tab-bar a[data-central][aria-current="page"] .m-tab-icon {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--glass-dock-accent) 25%, transparent),
       var(--glass-dock-glow), inset 0 1px 0 rgba(255, 255, 255, .5);
   }

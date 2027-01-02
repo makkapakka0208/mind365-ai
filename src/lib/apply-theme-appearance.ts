@@ -63,10 +63,11 @@ export function useAppliedThemeAppearance(scope: string | null) {
     const applied = new Map<string, string>();
     const computed = getComputedStyle(root);
     if (wallpaper) {
-      const strength = look.imageStrength ?? themeLookDefaults(theme, dark).imageStrength;
+      const defaults = themeLookDefaults(theme, dark);
+      const strength = look.imageStrength ?? defaults.imageStrength;
       applied.set("--look-photo", photo ? `url("${photo}")` : `var(--look-builtin-photo, none)`);
       applied.set("--look-image-strength", `${strength}%`);
-      applied.set("--look-veil", String((look.veil ?? 0) / 100));
+      applied.set("--look-veil", String((look.veil ?? defaults.veil) / 100));
     }
     if (look.blur !== undefined) applied.set("--look-blur", `${look.blur}px`);
     if (look.cardOpacity !== undefined) {

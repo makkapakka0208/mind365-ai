@@ -1,17 +1,17 @@
 /**
  * 主题偏好：浅色 / 深色 / 跟随系统，外加
  * - 质感主题（灰泥 / 铜绿）：html[data-skin]，纹理 + 毛玻璃 + 衬线复古排版（skins.css）；铜绿同时是深色，复用深色覆盖。
- * - 配色主题（雨夜玻璃 / 天蓝 / 卡通）：html[data-tint]；雨夜玻璃也启用深色。
- * 明暗通过 html[data-theme="dark"] 生效（浅色不加属性）。未设置时默认灰泥。
+ * - 配色主题（浅色 / 雨夜玻璃 / 天蓝 / 卡通）：html[data-tint]；雨夜玻璃也启用深色。
+ * 明暗通过 html[data-theme="dark"] 生效。未设置时默认灰泥。
  * 首屏内联脚本使用相同的主题选项和颜色。
  */
 
 export type ThemeSkin = "plaster" | "patina";
-export type ThemeTint = "sky" | "sakura" | "glass";
-export type ThemePreference = "light" | "dark" | "system" | ThemeSkin | ThemeTint;
+export type ThemeTint = "light" | "sky" | "sakura" | "glass";
+export type ThemePreference = "dark" | "system" | ThemeSkin | ThemeTint;
 
 const SKINS: ThemeSkin[] = ["plaster", "patina"];
-const TINTS: ThemeTint[] = ["sky", "sakura", "glass"];
+const TINTS: ThemeTint[] = ["light", "sky", "sakura", "glass"];
 
 export const THEME_STORAGE_KEY = "mind365-theme";
 export const THEME_CHANGE_EVENT = "mind365:theme-changed";
@@ -19,6 +19,7 @@ export const THEME_CHANGE_EVENT = "mind365:theme-changed";
 const DARK_META_COLOR = "#1b140e";
 const LIGHT_META_COLOR = "#8B5E3C";
 const STYLED_META_COLOR: Record<ThemeSkin | ThemeTint, string> = {
+  light: "#f1f7fd",
   plaster: "#ece8df",
   patina: "#1f2b2c",
   sky: "#b9d9f5",
@@ -26,7 +27,7 @@ const STYLED_META_COLOR: Record<ThemeSkin | ThemeTint, string> = {
   glass: "#292d3d",
 };
 
-const STORED_PREFS: ThemePreference[] = ["light", "dark", "system", ...SKINS, ...TINTS];
+const STORED_PREFS: ThemePreference[] = ["dark", "system", ...SKINS, ...TINTS];
 
 /** 没有保存过偏好时的默认主题。 */
 export const DEFAULT_THEME = "plaster" satisfies ThemePreference;

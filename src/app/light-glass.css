@@ -1,0 +1,113 @@
+/* Reading Nook light glass, mapped onto Mind365's existing theme tokens. */
+html[data-tint="light"] {
+  color-scheme: light;
+  --light-sea: url("/textures/rain-night-sea.jpg");
+  --light-glass-alpha: var(--look-card-alpha, .28);
+  --v5-bg: #f1f7fd;
+  --v5-bg-warm: #eef5fc;
+  --v5-card: rgba(255, 255, 255, .28);
+  --v5-card-soft: rgba(226, 243, 255, .46);
+  --v5-card-grad: rgba(186, 226, 249, .56);
+  --v5-surface: #f1f7fd;
+  --v5-ink: #3a3a3c;
+  --v5-ink2: rgba(58, 58, 60, .83);
+  --v5-ink3: #526675;
+  --v5-ink-mute: #607789;
+  --v5-ink-rgb: 58, 58, 60;
+  --v5-accent: #366d99;
+  --v5-accent-deep: #315e84;
+  --v5-accent-soft: #7fbbec;
+  --v5-accent-rgb: 127, 187, 236;
+  --v5-accent-bg: rgba(127, 187, 236, .14);
+  --v5-accent-fill: #7fbbec;
+  --v5-accent-fill-ink: #1c2a3a;
+  --v5-accent-fill-ring: rgba(70, 130, 190, .26);
+  --v5-secondary-fill: #c3ebfa;
+  --v5-secondary-fill-ink: #1c2a3a;
+  --v5-rule: rgba(70, 130, 190, .16);
+  --v5-rule-strong: rgba(60, 60, 67, .21);
+  --v5-pill-bg: rgba(127, 187, 236, .28);
+  --v5-pill-ink: #223d56;
+  --v5-pill-hover: rgba(127, 187, 236, .46);
+  --v5-nav-active-bg: rgba(232, 247, 255, .60);
+  --v5-nav-active-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 12px rgba(60, 120, 180, .12);
+  --v5-nav-hover-bg: rgba(127, 187, 236, .23);
+  --v5-shadow-rgb: 60, 120, 180;
+  --v5-sh-1: inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 12px rgba(60, 120, 180, .08);
+  --v5-sh-2: inset 0 1px 0 rgba(255, 255, 255, .9), 0 8px 26px rgba(60, 120, 180, .1);
+  --v5-sh-3: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 30px rgba(60, 120, 180, .12);
+  --v5-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "DM Sans", "Microsoft YaHei", sans-serif;
+  --v5-serif: "Cormorant Garamond", "Songti SC", "Noto Serif SC", serif;
+  --m-ink: var(--v5-ink);
+  --m-ink2: var(--v5-ink2);
+  --m-ink3: var(--v5-ink3);
+  --m-base: #e9f4fd;
+  --m-base-light: rgba(231, 246, 255, .72);
+  --m-paper-hi: rgba(236, 247, 255, .78);
+  --m-paper-lo: rgba(185, 226, 250, .62);
+  --m-paper-soft: rgba(227, 244, 255, .62);
+  --m-accent: var(--v5-accent);
+  --m-rule: var(--v5-rule);
+  --m-on-accent: var(--v5-accent-fill-ink);
+  --m-on-accent-rgb: 28, 42, 58;
+  --m-success: #237647;
+  --m-danger: #9e3a4c;
+  --m-shadow-out: var(--v5-sh-2);
+  --m-shadow-in: inset 0 1px 6px rgba(60, 120, 180, .1);
+  --m-font-serif: var(--v5-serif);
+  --m-font-display: var(--v5-serif);
+  --tint-card-edge: rgba(255, 255, 255, .7);
+  --tint-card-filter: blur(var(--look-blur, 16px)) saturate(1.8);
+  --home-accent: var(--look-accent, #7fbbec);
+  --home-accent-text: var(--look-accent-text, #3a3a3c);
+  --home-card-border: rgba(60, 60, 67, .1);
+  --home-calendar-paper: linear-gradient(125deg, rgb(244 250 255 / var(--light-glass-alpha)), rgb(176 227 250 / var(--light-glass-alpha)));
+  --home-note-paper: linear-gradient(135deg, rgb(241 247 253 / var(--light-glass-alpha)), rgb(158 221 251 / var(--light-glass-alpha)));
+  --glass-dock-paper: rgb(222 244 255 / calc(var(--light-glass-alpha) + .1));
+  --glass-dock-edge: rgba(255, 255, 255, .7);
+  --glass-dock-color: #7fbbec;
+  --glass-dock-ink: #526675;
+  --glass-dock-active: #3a3a3c;
+  --glass-dock-shadow: 0 10px 30px rgba(60, 120, 180, .12);
+}
+
+html[data-tint="light"] :is(body, .v5-page-bg) {
+  background:
+    linear-gradient(rgb(255 255 255 / .18), rgb(255 255 255 / .18)),
+    linear-gradient(170deg, rgb(248 251 255 / .45), rgb(238 245 252 / .45)),
+    var(--light-sea) center / cover no-repeat,
+    linear-gradient(170deg, #f8fbff, #eef5fc);
+}
+
+html[data-tint="light"] body {
+  font-family: var(--v5-sans);
+}
+
+html[data-tint="light"] :is(.daily-log-paper, .daily-log-side-card, .diary-modal-card, .liquid-glass, .liquid-glass-strong) {
+  -webkit-backdrop-filter: var(--tint-card-filter);
+  backdrop-filter: var(--tint-card-filter);
+  border-color: var(--tint-card-edge);
+}
+
+html[data-tint="light"] :is(.home-dashboard, .glass-mood-faces) {
+  --home-accent: var(--look-accent, #7fbbec);
+}
+
+html[data-tint="light"] .glass-mood-faces button:not([aria-pressed="true"]) svg {
+  color: color-mix(in srgb, var(--home-accent) 80%, #3a3a3c);
+}
+
+html[data-tint="light"] .streak-month-day[data-recorded] span {
+  border: 1px dashed var(--home-accent);
+  background: transparent;
+  color: var(--v5-ink);
+}
+
+html[data-tint="light"] .streak-month-day[data-recorded] span::after {
+  content: none;
+}
+
+html[data-tint="light"] .streak-month-day[aria-current="date"] span {
+  background: var(--home-accent);
+  color: var(--home-on-accent);
+}

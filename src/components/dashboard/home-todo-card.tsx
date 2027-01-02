@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronRight, ListTodo, Plus } from "lucide-react";
+import { Check, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 
@@ -9,7 +9,6 @@ import { getTodayISODate } from "@/lib/date";
 import { addTodo, toggleTodo } from "@/lib/storage";
 import { useTodosStore } from "@/lib/storage-store";
 
-const SERIF = '"Noto Serif SC", "Songti SC", serif';
 const MAX_VISIBLE = 4;
 
 function dueBadge(due: string): { label: string; color: string } | null {
@@ -24,7 +23,7 @@ function dueBadge(due: string): { label: string; color: string } | null {
   return { label: `${Number(mm)}/${Number(dd)}`, color: "var(--m-ink3)" };
 }
 
-export function HomeTodoCard({ className, glass = false }: { className?: string; glass?: boolean }) {
+export function HomeTodoCard() {
   const todos = useTodosStore();
   const [text, setText] = useState("");
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -42,43 +41,17 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
   };
 
   return (
-    <div
-      className={glass ? "glass-todo-card" : className}
-      style={{
-        borderRadius: 24,
-        background: "linear-gradient(180deg, var(--m-paper-hi), var(--m-paper-lo))",
-        border: "1px solid var(--m-rule)",
-        boxShadow: "var(--m-shadow-out)",
-        padding: 20,
-      }}
-    >
-      {/* Header */}
-      {glass ? (
-        <Link href="/life-path?view=todo" aria-label="打开待办清单" className="glass-todo-heading">
-          <span>To do</span>
-          <ChevronRight size={17} aria-hidden="true" />
-        </Link>
-      ) : <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ListTodo size={16} style={{ color: "var(--m-accent)" }} />
-          <span className="text-sm font-semibold tracking-[0.04em]" style={{ color: "var(--m-ink)" }}>
-            待办清单
-          </span>
-          {active.length > 0 && (
-            <span className="text-xs" style={{ color: "var(--m-ink3)" }}>
-              · 还剩 {active.length} 项
-            </span>
-          )}
-        </div>
-        <Link className="text-xs" href="/life-path?view=todo" style={{ color: "var(--m-accent)" }}>
-          全部 →
-        </Link>
-      </div>}
+    <div className="glass-todo-card">
+      <Link href="/life-path?view=todo" aria-label="打开待办清单" className="glass-todo-heading">
+        <span lang="en">To do</span>
+        <ChevronRight size={17} aria-hidden="true" />
+      </Link>
 
       {/* Quick add */}
-      {(!glass || quickAddOpen || active.length > 0) && <form onSubmit={onSubmit} className="mb-3 flex items-center gap-2">
+      {(quickAddOpen || active.length > 0) && <form onSubmit={onSubmit} className="mb-3 flex items-center gap-2">
         <input
           ref={input}
+          aria-label="新增待办"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="添加一项…"
@@ -88,7 +61,7 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
             background: "var(--m-base)",
             border: "1px solid var(--m-rule)",
             color: "var(--m-ink)",
-            fontFamily: glass ? "var(--v5-serif)" : SERIF,
+            fontFamily: "var(--v5-serif)",
           }}
         />
         <button
@@ -103,7 +76,7 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
       </form>}
 
       {/* List */}
-      {active.length === 0 && glass && !quickAddOpen ? (
+      {active.length === 0 && !quickAddOpen ? (
         <button
           type="button"
           className="glass-todo-empty"
@@ -114,12 +87,7 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
         >
           暂无待办，点此添加
         </button>
-      ) : active.length === 0 ? (
-        glass ? null :
-        <p className="py-3 text-center text-sm" style={{ color: "var(--m-ink3)", fontFamily: SERIF }}>
-          今天还没有待办，享受当下。
-        </p>
-      ) : (
+      ) : active.length > 0 && (
         <div className="space-y-1.5">
           <AnimatePresence initial={false}>
             {visible.map((t) => (
@@ -141,7 +109,7 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
                 >
                   <Check size={11} color="transparent" />
                 </button>
-                <span className="truncate text-sm leading-6" style={{ color: "var(--m-ink2)", fontFamily: glass ? "var(--v5-serif)" : SERIF }}>
+                <span className="truncate text-sm leading-6" style={{ color: "var(--m-ink2)", fontFamily: "var(--v5-serif)" }}>
                   {t.text}
                 </span>
                 {t.dueDate && (() => {

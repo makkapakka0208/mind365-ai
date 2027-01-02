@@ -27,7 +27,7 @@ const HEX = /^#[a-f0-9]{6}$/i;
 
 const LOOK_DEFAULTS: Record<ThemePreference, [number, number, number, string]> = {
   glass: [35, 54, 16, "#f0c9de"],
-  light: [65, 100, 0, "#8b5e3c"],
+  light: [55, 28, 16, "#7fbbec"],
   dark: [40, 100, 0, "#c89a6e"],
   system: [65, 100, 0, "#8b5e3c"],
   plaster: [100, 52, 22, "#8a6630"],
@@ -38,11 +38,12 @@ const LOOK_DEFAULTS: Record<ThemePreference, [number, number, number, string]> =
 
 export function themeLookDefaults(theme: ThemePreference, dark: boolean): Required<ThemeLook> {
   const [imageStrength, cardOpacity, blur, accent] = LOOK_DEFAULTS[theme === "system" && dark ? "dark" : theme];
-  return { imageStrength, veil: 0, cardOpacity, blur, accent };
+  return { imageStrength, veil: theme === "light" ? 18 : 0, cardOpacity, blur, accent };
 }
 
 export function builtinThemePhoto(theme: ThemePreference, mobile: boolean): string | null {
   switch (theme) {
+    case "light": return "/textures/rain-night-sea.jpg";
     case "glass": return mobile ? "/textures/rain-night-sea.jpg" : null;
     case "plaster": return "/textures/plaster.jpg";
     case "patina": return "/textures/patina.jpg";

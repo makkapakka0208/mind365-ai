@@ -267,7 +267,7 @@ function CalendarCell({
   fullMonth?: boolean;
 }) {
   if (cell.kind === "blank") {
-    return <div className="aspect-square" />;
+    return <div aria-hidden="true" className={fullMonth ? undefined : "aspect-square"} />;
   }
 
   const { date, day, isFuture, isViewing, mood } = cell;

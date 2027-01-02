@@ -32,7 +32,8 @@ export function MobileTabBar() {
 
   const record: Tab = { label: "记录", href: "/daily-log", icon: cute ? Feather : NotebookPen };
   const review: Tab = { label: "复盘", href: "/review", icon: cute ? Sparkles : ScanSearch };
-  const middleTabs = tint === "glass" ? [review, record] : [record, review];
+  const floatingDock = tint === "glass" || tint === "light";
+  const middleTabs = floatingDock ? [review, record] : [record, review];
   const tabs: Tab[] = [
     { label: "首页", href: "/", icon: cute ? House : Grid2x2 },
     ...middleTabs,
@@ -52,7 +53,7 @@ export function MobileTabBar() {
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = isActive(tab.href);
-        const central = tint === "glass" && tab.href === record.href;
+        const central = floatingDock && tab.href === record.href;
 
         return (
           <Link aria-current={active ? "page" : undefined} aria-label={central ? tab.label : undefined}

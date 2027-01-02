@@ -1,5 +1,12 @@
-.review-hub :is(.review-date, .review-serif, h2, h3) {
+.review-hub :is(.review-serif, h2, h3) {
   font-family: var(--v5-serif);
+}
+
+.review-hub .review-date {
+  font-family: var(--home-display);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -.01em;
 }
 
 @media (max-width: 767px) {
@@ -8,11 +15,7 @@
   }
 
   html[data-tint="glass"] .review-hub .review-date {
-    font-family: var(--glass-display);
     font-size: clamp(28px, 8.5vw, 36px);
-    font-style: italic;
-    font-weight: 500;
-    letter-spacing: -.01em;
     line-height: 1.25;
   }
 }

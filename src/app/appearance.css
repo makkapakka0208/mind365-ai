@@ -12,6 +12,10 @@ html[data-tint="glass"] {
   --look-builtin-photo: var(--glass-default-photo, none);
 }
 
+html[data-tint="light"] {
+  --look-builtin-photo: var(--light-sea);
+}
+
 html[data-look-wallpaper] :is(body, .v5-page-bg) {
   --look-shade-top: color-mix(in srgb, var(--v5-bg) calc(100% - var(--look-image-strength)), transparent);
   --look-shade-bottom: color-mix(in srgb, var(--v5-bg-warm) calc(100% - var(--look-image-strength)), transparent);

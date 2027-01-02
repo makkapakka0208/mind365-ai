@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { getTodayISODate, getWeekRange, parseISODate, toISODate } from "@/lib/date";
+import { getWeekRange, parseISODate, toISODate } from "@/lib/date";
 import { HabitQuickRow } from "@/components/habits/habit-quick";
 import { useBooks } from "@/lib/books";
 import { useGoals } from "@/lib/habits";
@@ -34,18 +34,6 @@ function countChars(text: string) {
 function excerpt(text: string, max: number) {
   const clean = text.replace(/\s+/g, " ").trim();
   return clean.length > max ? `${clean.slice(0, max)}…` : clean;
-}
-
-function streakDays(logs: DailyLog[]) {
-  const dates = new Set(logs.map((l) => l.date));
-  let n = 0;
-  // 今天没写不打断连续：从今天或昨天开始往回数
-  let offset = dates.has(getTodayISODate()) ? 0 : 1;
-  while (dates.has(daysAgoIso(offset))) {
-    n++;
-    offset++;
-  }
-  return n;
 }
 
 const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -139,7 +127,7 @@ function GoalRow({ title, pct }: { title: string; pct: number }) {
   );
 }
 
-export function GlassTodayNote({ log }: { log?: DailyLog }) {
+export function TodayNote({ log }: { log?: DailyLog }) {
   return (
     <Link href="/daily-log" className="glass-todo-card glass-today-note">
       <h2 lang="en">Today&apos;s note</h2>
@@ -148,7 +136,7 @@ export function GlassTodayNote({ log }: { log?: DailyLog }) {
   );
 }
 
-export function TodaySection({ onOpenLog, showRecordStatus = true }: { onOpenLog: (id: string) => void; showRecordStatus?: boolean }) {
+export function TodaySection({ onOpenLog }: { onOpenLog: (id: string) => void }) {
   const logs = useDailyLogsStore();
   const todos = useTodosStore();
   const books = useBooks();
@@ -160,16 +148,8 @@ export function TodaySection({ onOpenLog, showRecordStatus = true }: { onOpenLog
   // 目标 / 本周计划存在本地账号数据里，只在浏览器读取，避免服务端渲染不一致
   const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
-  const todayIso = getTodayISODate();
-  const todayLog = useMemo(() => logs.find((l) => l.date === todayIso) ?? null, [logs, todayIso]);
   const memory = useMemo(() => pickMemory(logs), [logs]);
-  // 连续记录属于「最近的你」：放在本周篇数后面
-  const recent = useMemo(() => {
-    const lines = recentLines(logs);
-    const streak = streakDays(logs);
-    if (streak >= 2) lines.splice(Math.min(1, lines.length), 0, `已连续记录 ${streak} 天`);
-    return lines;
-  }, [logs]);
+  const recent = useMemo(() => recentLines(logs), [logs]);
 
   const happening = useMemo(() => {
     const lines: React.ReactNode[] = [];
@@ -256,33 +236,9 @@ export function TodaySection({ onOpenLog, showRecordStatus = true }: { onOpenLog
 
   return (
     <section
-      className={showRecordStatus ? "overflow-hidden" : "today-activities overflow-hidden"}
+      className="today-activities overflow-hidden"
       style={{ background: "var(--v5-card)", border: "1px solid var(--v5-rule)", borderRadius: 28, boxShadow: "var(--v5-sh-2)" }}
     >
-      {/* 今天：记录状态 */}
-      {showRecordStatus && <div
-        className="flex items-center justify-between gap-6 px-6 py-4"
-        style={{ background: "rgba(var(--v5-accent-rgb),0.04)" }}
-      >
-        <div className="flex min-w-0 items-baseline gap-4">
-          <span className="v5-eyebrow shrink-0">今天</span>
-          {todayLog ? (
-            <span className="min-w-0 truncate" style={{ fontFamily: SERIF, fontSize: 15, color: "var(--v5-ink2)" }}>
-              写了 {countChars(todayLog.thoughts)} 字
-              {todayLog.mood > 0 ? ` · 心情 ${todayLog.mood}/10` : ""}
-              {todayLog.thoughts.trim() && (
-                <span style={{ fontStyle: "italic", color: "var(--v5-ink3)" }}>　“{excerpt(todayLog.thoughts, 60)}”</span>
-              )}
-            </span>
-          ) : (
-            <span style={{ fontFamily: SERIF, fontSize: 15, color: "var(--v5-ink2)" }}>还没有记录。</span>
-          )}
-        </div>
-        <Link href="/daily-log" className="shrink-0 text-[14px] transition-opacity hover:opacity-80" style={{ fontFamily: SERIF, color: "var(--v5-accent)" }}>
-          {todayLog ? "继续写 →" : "写一笔 →"}
-        </Link>
-      </div>}
-
       <HabitQuickRow />
 
       {columns.length > 0 && (
