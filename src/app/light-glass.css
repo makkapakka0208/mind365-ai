@@ -36,8 +36,9 @@ html[data-tint="light"] {
   --v5-sh-1: inset 0 1px 0 rgba(255, 255, 255, .9), 0 3px 12px rgba(60, 120, 180, .08);
   --v5-sh-2: inset 0 1px 0 rgba(255, 255, 255, .9), 0 8px 26px rgba(60, 120, 180, .1);
   --v5-sh-3: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 30px rgba(60, 120, 180, .12);
-  --v5-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "DM Sans", "Microsoft YaHei", sans-serif;
-  --v5-serif: "Cormorant Garamond", "Songti SC", "Noto Serif SC", serif;
+  --light-font: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --v5-sans: var(--light-font);
+  --v5-serif: var(--light-font);
   --m-ink: var(--v5-ink);
   --m-ink2: var(--v5-ink2);
   --m-ink3: var(--v5-ink3);
@@ -54,8 +55,8 @@ html[data-tint="light"] {
   --m-danger: #9e3a4c;
   --m-shadow-out: var(--v5-sh-2);
   --m-shadow-in: inset 0 1px 6px rgba(60, 120, 180, .1);
-  --m-font-serif: var(--v5-serif);
-  --m-font-display: var(--v5-serif);
+  --m-font-serif: var(--light-font);
+  --m-font-display: var(--light-font);
   --tint-card-edge: rgba(255, 255, 255, .7);
   --tint-card-filter: blur(var(--look-blur, 16px)) saturate(1.8);
   --home-accent: var(--look-accent, #7fbbec);
@@ -79,8 +80,27 @@ html[data-tint="light"] :is(body, .v5-page-bg) {
     linear-gradient(170deg, #f8fbff, #eef5fc);
 }
 
-html[data-tint="light"] body {
-  font-family: var(--v5-sans);
+html[data-tint="light"] body,
+html[data-tint="light"] body *:not(code):not(pre):not(kbd):not(.font-mono) {
+  font-family: var(--light-font) !important;
+  font-variation-settings: normal !important;
+}
+
+html[data-tint="light"] :is(h1, h2, h3, h4, .v5-display) {
+  font-weight: 700 !important;
+  letter-spacing: .01em !important;
+}
+
+html[data-tint="light"] .v5-numeral {
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-tint="light"] .v5-eyebrow {
+  color: var(--v5-ink3);
+  font-weight: 600;
+  letter-spacing: .02em;
 }
 
 html[data-tint="light"] :is(.daily-log-paper, .daily-log-side-card, .diary-modal-card, .liquid-glass, .liquid-glass-strong) {

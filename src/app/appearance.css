@@ -3,7 +3,6 @@ html[data-skin] {
   --look-builtin-photo: var(--skin-texture);
 }
 
-html[data-tint="sky"],
 html[data-tint="sakura"] {
   --look-builtin-photo: var(--tint-texture);
 }
@@ -25,10 +24,6 @@ html[data-look-wallpaper] :is(body, .v5-page-bg) {
     var(--look-photo) center / cover no-repeat,
     linear-gradient(155deg, var(--v5-bg), var(--v5-bg-warm)) !important;
   animation: none !important;
-}
-
-html[data-look-wallpaper][data-tint="sky"] .v5-page-bg::before {
-  display: none;
 }
 
 html[data-look-blur] :is(

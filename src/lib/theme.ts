@@ -1,17 +1,17 @@
 /**
  * 主题偏好：浅色 / 深色 / 跟随系统，外加
  * - 质感主题（灰泥 / 铜绿）：html[data-skin]，纹理 + 毛玻璃 + 衬线复古排版（skins.css）；铜绿同时是深色，复用深色覆盖。
- * - 配色主题（浅色 / 雨夜玻璃 / 天蓝 / 卡通）：html[data-tint]；雨夜玻璃也启用深色。
+ * - 配色主题（浅色 / 卡通 / 浅粉）：html[data-tint]；浅粉也启用深色。
  * 明暗通过 html[data-theme="dark"] 生效。未设置时默认灰泥。
  * 首屏内联脚本使用相同的主题选项和颜色。
  */
 
 export type ThemeSkin = "plaster" | "patina";
-export type ThemeTint = "light" | "sky" | "sakura" | "glass";
+export type ThemeTint = "light" | "sakura" | "glass";
 export type ThemePreference = "dark" | "system" | ThemeSkin | ThemeTint;
 
 const SKINS: ThemeSkin[] = ["plaster", "patina"];
-const TINTS: ThemeTint[] = ["light", "sky", "sakura", "glass"];
+const TINTS: ThemeTint[] = ["light", "sakura", "glass"];
 
 export const THEME_STORAGE_KEY = "mind365-theme";
 export const THEME_CHANGE_EVENT = "mind365:theme-changed";
@@ -22,7 +22,6 @@ const STYLED_META_COLOR: Record<ThemeSkin | ThemeTint, string> = {
   light: "#f1f7fd",
   plaster: "#ece8df",
   patina: "#1f2b2c",
-  sky: "#b9d9f5",
   sakura: "#f5e6e9",
   glass: "#292d3d",
 };
@@ -38,6 +37,7 @@ export const themeInitScript = `(function(){
   try {
     var root=document.documentElement;
     var value=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
+    if(value==="sky")value="light";
     var pref=${JSON.stringify(STORED_PREFS)}.includes(value)?value:${JSON.stringify(DEFAULT_THEME)};
     var dark=pref==="dark"||pref==="patina"||pref==="glass"||(pref==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
     if(dark)root.setAttribute("data-theme","dark");
@@ -52,8 +52,9 @@ export const themeInitScript = `(function(){
 export function getThemePreference(): ThemePreference {
   if (typeof window === "undefined") return DEFAULT_THEME;
   try {
-    const raw = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemePreference | null;
-    return raw && STORED_PREFS.includes(raw) ? raw : DEFAULT_THEME;
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const pref = (raw === "sky" ? "light" : raw) as ThemePreference | null;
+    return pref && STORED_PREFS.includes(pref) ? pref : DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
   }

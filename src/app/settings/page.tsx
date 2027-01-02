@@ -414,14 +414,13 @@ export default function SettingsPage() {
               style={{ background: "var(--m-base)", border: "1px solid var(--m-rule)" }}
             >
               {([
-                { value: "glass", label: "雨夜玻璃", Icon: Swatch("#50576a", "#e4bed0") },
                 { value: "light", label: "浅色", Icon: Sun },
                 { value: "dark", label: "深色", Icon: Moon },
                 { value: "system", label: "跟随系统", Icon: MonitorSmartphone },
                 { value: "plaster", label: "灰泥", Icon: Swatch("#ece8df", "#8a6630") },
                 { value: "patina", label: "铜绿", Icon: Swatch("#3d5b5c", "#d0a867") },
-                { value: "sky", label: "天蓝", Icon: Swatch("#9cc6ec", "#ffffff") },
                 { value: "sakura", label: "卡通", Icon: Swatch("#f3cfd8", "#c0587a") },
+                { value: "glass", label: "浅粉", Icon: Swatch("#50576a", "#e4bed0") },
               ] as const).map(({ value, label, Icon }) => {
                 const active = themePref === value;
                 return (

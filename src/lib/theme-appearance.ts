@@ -32,7 +32,6 @@ const LOOK_DEFAULTS: Record<ThemePreference, [number, number, number, string]> =
   system: [65, 100, 0, "#8b5e3c"],
   plaster: [100, 52, 22, "#8a6630"],
   patina: [100, 50, 22, "#d0a867"],
-  sky: [100, 42, 26, "#4aa8ff"],
   sakura: [55, 52, 26, "#d4668c"],
 };
 
@@ -47,7 +46,6 @@ export function builtinThemePhoto(theme: ThemePreference, mobile: boolean): stri
     case "glass": return mobile ? "/textures/rain-night-sea.jpg" : null;
     case "plaster": return "/textures/plaster.jpg";
     case "patina": return "/textures/patina.jpg";
-    case "sky": return "/textures/sky-light.jpg";
     case "sakura": return "/textures/sakura.jpg";
     default: return null;
   }
