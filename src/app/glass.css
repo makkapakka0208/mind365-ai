@@ -40,6 +40,7 @@
 }
 
 html[data-tint="glass"] {
+  --glass-default-photo: url("/textures/gray-pink-water-desktop.webp");
   --v5-bg: #272a39;
   --v5-bg-warm: #1d2839;
   --v5-card: rgba(105, 113, 136, .54);
@@ -107,7 +108,7 @@ html[data-tint="glass"] :is(body, .v5-page-bg) {
 html[data-tint="glass"] .shell-viewport {
   background:
     linear-gradient(160deg, rgba(35, 31, 48, .64), rgba(21, 36, 57, .59)),
-    var(--glass-photo, none) center / cover no-repeat,
+    var(--glass-photo, var(--glass-default-photo)) center / cover no-repeat,
     var(--rain-light), var(--rain-base);
 }
 
@@ -127,13 +128,19 @@ html[data-tint="glass"] .home-greeting-particles {
 
 @media (max-width: 767px) {
   html[data-tint="glass"] {
+    --glass-content-bottom-space: calc(112px + env(safe-area-inset-bottom, 0px) + 24px);
     --v5-serif: "Cormorant Garamond", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
     --v5-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
     --glass-display: "Bodoni Moda", "Bodoni 72", Didot, var(--v5-serif);
     --m-font-serif: var(--v5-serif);
     --m-font-display: var(--v5-serif);
     --font-sans: var(--v5-sans);
-    --glass-default-photo: url("/textures/rain-night-sea.jpg");
+    --glass-default-photo: url("/textures/gray-pink-water-mobile.jpg");
+  }
+
+  html[data-tint="glass"] .shell-content > main {
+    padding-bottom: var(--glass-content-bottom-space);
+    scroll-padding-bottom: var(--glass-content-bottom-space);
   }
 
   html[data-tint="glass"] body {

@@ -152,48 +152,45 @@ html[data-tint="light"] .theme-setting-icon > .theme-setting-emoji {
   font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
 }
 
-html[data-tint="light"] .m-tab-bar a:not([data-central]) .m-tab-icon {
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, .5);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .14);
-  color: #fff;
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
-  filter: drop-shadow(0 1px 2px rgba(39, 70, 92, .28));
-}
+/* Reading Nook .tabbar dimensions, labels and floating compose button. */
+@media (max-width: 767px) {
+  html[data-tint="light"] .m-tab-bar {
+    --light-font: "DM Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    font-family: var(--light-font);
+  }
 
-html[data-tint="light"] .m-tab-bar a:not([data-central]) .m-tab-icon svg {
-  width: 21px;
-  height: 21px;
-  stroke-width: 1.8;
-}
+  html[data-tint="light"] .m-tab-bar a {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 0 0;
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: .02em;
+    color: #8b969b;
+  }
 
-html[data-tint="light"] .m-tab-bar a:not([data-central])[aria-current="page"] .m-tab-icon {
-  background: rgba(255, 255, 255, .32);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55);
-}
+  html[data-tint="light"] .m-tab-bar a[aria-current="page"] {
+    color: #3a3a3c;
+  }
 
-html[data-tint="light"] .m-tab-bar a[data-central] .m-tab-icon {
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, .65);
-  background: rgba(255, 255, 255, .25);
-  color: #fff;
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
-  box-shadow: 0 4px 14px rgba(92, 143, 177, .16), inset 0 1px 0 rgba(255, 255, 255, .5);
-}
+  html[data-tint="light"] .m-tab-bar a:not([data-central]) {
+    min-height: 0;
+  }
 
-html[data-tint="light"] .m-tab-bar a[data-central][aria-current="page"] .m-tab-icon {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, .42), 0 4px 14px rgba(92, 143, 177, .16);
-}
+  html[data-tint="light"] .m-tab-bar a:not([data-central])::after {
+    position: static;
+    width: 4px;
+    height: 4px;
+    margin-top: 1px;
+    background: transparent;
+  }
 
-html[data-tint="light"] .m-tab-bar {
-  border: 1px solid rgba(255, 255, 255, .32);
-  background: rgba(225, 245, 255, .12);
-  box-shadow: 0 3px 12px rgba(92, 143, 177, .07);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  html[data-tint="light"] .m-tab-bar a:not([data-central])[aria-current="page"]::after {
+    background: var(--glass-dock-accent);
+  }
+
+  html[data-tint="light"] .m-tab-bar a[data-central] {
+    padding: 0;
+  }
 }

@@ -44,6 +44,14 @@ html[data-look-card][data-tint="glass"] .glass-todo-card {
   background: var(--v5-card) !important;
 }
 
+html[data-look-card][data-tint="glass"] .home-desktop :is(.home-calendar-area, .home-overview-side) {
+  background: var(--v5-card);
+}
+
+html[data-look-card][data-tint="glass"] .home-desktop :is(.streak-month, .glass-todo-card) {
+  background: transparent !important;
+}
+
 html[data-look-card][data-tint="glass"] .streak-month {
   background: var(--v5-card);
 }

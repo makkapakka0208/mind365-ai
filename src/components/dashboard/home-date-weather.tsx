@@ -121,7 +121,7 @@ function WeatherCityPicker({ place, onClose, onSaved }: { place: Place | null; o
   );
 }
 
-export function HomeDateWeather({ date }: { date: string }) {
+export function HomeDateWeather({ date, inline = false }: { date: string; inline?: boolean }) {
   const rawPlace = useSyncExternalStore(subscribe, getPlace, () => null);
   const place = useMemo(() => {
     try {
@@ -172,18 +172,19 @@ export function HomeDateWeather({ date }: { date: string }) {
 
   const weather = !place ? "设置天气" : failedPlaceId === place.id ? "天气暂不可用"
     : forecast?.placeId === place.id ? forecast.label : "查看天气";
+  const Container = inline ? "div" : "header";
   return (
-    <header className="home-date-heading">
-      <h1><time dateTime={date} suppressHydrationWarning>{label}</time></h1>
+    <Container className={inline ? "home-weather-inline" : "home-date-heading"}>
+      {!inline && <h1><time dateTime={date} suppressHydrationWarning>{label}</time></h1>}
       <button type="button" aria-label={place ? `${place.name} · ${weather}，更换天气城市` : "设置天气城市"}
         onClick={() => setOpen(true)}>
         <span aria-hidden="true">·</span> {weather} <MapPin size={15} aria-hidden="true" />
       </button>
-      <p>今天，想写点什么？</p>
+      {!inline && <p>今天，想写点什么？</p>}
       {open && createPortal(<WeatherCityPicker place={place} onClose={() => setOpen(false)} onSaved={() => {
         setRefreshVersion((value) => value + 1);
         setOpen(false);
       }} />, document.body)}
-    </header>
+    </Container>
   );
 }

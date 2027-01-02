@@ -17,6 +17,15 @@ const MATCHERS: Record<string, string[]> = {
   "/settings": ["/settings", "/me"],
 };
 
+const ENGLISH_LABELS: Record<string, string> = {
+  "/": "Home",
+  "/review": "Review",
+  "/daily-log": "Record",
+  "/library": "Reading",
+  "/life-path": "Goals",
+  "/settings": "More",
+};
+
 interface Tab {
   label: string;
   href: string;
@@ -62,6 +71,7 @@ export function MobileTabBar() {
             <span className="m-tab-icon" aria-hidden="true">
               <Icon size={18} />
             </span>
+            {tint === "light" && <span className="m-tab-label" aria-hidden="true">{ENGLISH_LABELS[tab.href]}</span>}
           </Link>
         );
       })}

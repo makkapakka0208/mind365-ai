@@ -21,8 +21,6 @@ import { PageTransition } from "@/components/ui/page-transition";
 import { Panel } from "@/components/ui/panel";
 import { sortLogsByDate } from "@/lib/analytics";
 import { toISODate } from "@/lib/date";
-import { refreshLifePathState } from "@/lib/life-path-storage";
-import { refreshDailyLogs, refreshQuotes, refreshTodos } from "@/lib/storage";
 import { useDailyLogsStore, useQuotesStore, useTimeEntriesStore } from "@/lib/storage-store";
 import { useMobileViewport, useThemeTint } from "@/lib/theme-colors";
 import { useJournalDraft } from "@/lib/use-journal-draft";
@@ -103,7 +101,6 @@ export default function HomePage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [diaryModalId, setDiaryModalId] = useState<string | null>(null);
   const [calendarDate, setCalendarDate] = useState<string | null>(null);
-  const [refreshVersion, setRefreshVersion] = useState(0);
   const today = toISODate(now);
   const focusDate = mobile ? today : calendarDate ?? today;
   const focusLog = logs.find((log) => log.date === focusDate) ?? null;
@@ -132,13 +129,19 @@ export default function HomePage() {
     else setCalendarDate(date);
   }
 
-  async function refreshOverview() {
-    await Promise.all([refreshDailyLogs({ force: true }), refreshTodos(), refreshQuotes(), refreshLifePathState()]);
-    setRefreshVersion((value) => value + 1);
-  }
-
   const more = (
     <div className="home-more-content">
+      {!mobile && <TodaySection />}
+      <ReadingResumeCard compact={!mobile} detail={dailyQuote && (
+        <details className="home-quote-peek">
+          <summary title={dailyQuote.text}>摘录</summary>
+          <figure className="home-quote">
+            <blockquote>{dailyQuote.text}</blockquote>
+            {dailyQuote.author && <figcaption>{dailyQuote.author}</figcaption>}
+          </figure>
+        </details>
+      )} />
+
       <div className="home-planning">
         <HomePendulumCard />
         <RestPlanHomeCard />
@@ -170,8 +173,7 @@ export default function HomePage() {
           <HomeJournal key={today} date={today} log={focusLog} journal={journal} />
         </>
       ) : (
-        <HomeDesktopHeader key={focusDate} now={now} logs={allLogsSorted} hasLog={!!focusLog}
-          journal={journal} onOpenLog={setDiaryModalId} onRefresh={refreshOverview} />
+        <HomeDesktopHeader key={focusDate} now={now} hasLog={!!focusLog} journal={journal} />
       )}
 
       <div className="home-overview">
@@ -185,25 +187,13 @@ export default function HomePage() {
             {mobile ? <HomeHabitCard today={today} /> : <HomeJournal key={focusDate} compact date={focusDate} log={focusLog} journal={journal} />}
             <HomeTodoCard showQuickAdd={!mobile} />
           </div>
-          <ReadingResumeCard compact={!mobile} refreshVersion={refreshVersion} detail={dailyQuote && (
-            <details className="home-quote-peek">
-              <summary title={dailyQuote.text}>摘录</summary>
-              <figure className="home-quote">
-                <blockquote>{dailyQuote.text}</blockquote>
-                {dailyQuote.author && <figcaption>{dailyQuote.author}</figcaption>}
-              </figure>
-            </details>
-          )} />
         </div>
       </div>
 
-      {!mobile && <TodaySection />}
-      {mobile ? more : (
-        <details className="home-more">
-          <summary>更多概览 <ChevronDown size={15} aria-hidden="true" /></summary>
-          {more}
-        </details>
-      )}
+      <details className="home-more">
+        <summary>更多概览 <ChevronDown size={15} aria-hidden="true" /></summary>
+        {more}
+      </details>
 
       <DiaryBookModalPortal
         entries={allLogsSorted}

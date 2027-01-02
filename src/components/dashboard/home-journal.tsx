@@ -117,10 +117,8 @@ export function HomeJournal({ date, log, journal, compact = false }: {
     <section className="home-journal-card" data-compact={compact || undefined} aria-labelledby="home-journal-title">
       <header className="home-journal-heading">
         <h2 id="home-journal-title">{compact ? <span lang="en">Today&apos;s note</span> : <><Pencil size={21} aria-hidden="true" />写下今天…</>}</h2>
-        {compact ? <Link aria-label="打开日记编辑器" href={editorHref + "#journal-writing"}><Pencil size={17} aria-hidden="true" /></Link>
-          : <HomeMoodPicker hasLog={!!log} journal={journal} />}
+        {!compact && <HomeMoodPicker hasLog={!!log} journal={journal} />}
       </header>
-      {compact && <p className="home-journal-date"><time dateTime={date}>{date}</time>{log ? " · 已记录" : " · 还没有记录，写点什么吧。"}</p>}
       <textarea ref={input} aria-label={compact ? "起笔写日记" : "写下今天"} value={draft.thoughts} onChange={(event) => change("thoughts", event.target.value)}
         placeholder="倾听内心的声音，记录当下的瞬间…" />
       <footer className="home-journal-actions">
@@ -135,7 +133,9 @@ export function HomeJournal({ date, log, journal, compact = false }: {
             </>
           )}
         </div>
-        <Link className="home-journal-start" href={editorHref + "#journal-writing"}>{log || draft.thoughts.trim() ? "继续记录" : compact ? "现在写一条" : "开始记录"}</Link>
+        <Link className="home-journal-start" aria-label={compact ? "打开日记编辑器" : undefined} href={editorHref + "#journal-writing"}>
+          {compact ? <Pencil size={18} aria-hidden="true" /> : log || draft.thoughts.trim() ? "继续记录" : "开始记录"}
+        </Link>
         <p className="home-journal-status" role="status">{voiceMessage || (listening ? "正在听写…" : status)}</p>
       </footer>
     </section>

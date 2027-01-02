@@ -43,7 +43,7 @@ export function themeLookDefaults(theme: ThemePreference, dark: boolean): Requir
 export function builtinThemePhoto(theme: ThemePreference, mobile: boolean): string | null {
   switch (theme) {
     case "light": return "/textures/rain-night-sea.jpg";
-    case "glass": return mobile ? "/textures/rain-night-sea.jpg" : null;
+    case "glass": return mobile ? "/textures/gray-pink-water-mobile.jpg" : "/textures/gray-pink-water-desktop.webp";
     case "plaster": return "/textures/plaster.jpg";
     case "patina": return "/textures/patina.jpg";
     case "sakura": return "/textures/sakura.jpg";

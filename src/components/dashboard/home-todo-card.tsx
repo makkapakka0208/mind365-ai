@@ -8,6 +8,7 @@ import { FormEvent, useRef, useState } from "react";
 import { getTodayISODate } from "@/lib/date";
 import { addTodo, toggleTodo } from "@/lib/storage";
 import { useTodosStore } from "@/lib/storage-store";
+import type { TodoItem } from "@/types";
 
 const MAX_VISIBLE = 4;
 
@@ -29,7 +30,13 @@ export function HomeTodoCard({ showQuickAdd = false }: { showQuickAdd?: boolean 
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  const active = todos.filter((t) => !t.done);
+  const today = getTodayISODate();
+  const quadrantPriority = { q1: 1, q3: 2, q2: 3, q4: 4 };
+  const priority = (todo: TodoItem) => todo.dueDate && todo.dueDate <= today ? 0 : quadrantPriority[todo.quadrant];
+  const active = todos.filter((t) => !t.done).sort((a, b) =>
+    priority(a) - priority(b) ||
+    (a.dueDate ?? "9999-12-31").localeCompare(b.dueDate ?? "9999-12-31") ||
+    a.order - b.order);
   const visible = active.slice(0, MAX_VISIBLE);
   const overflow = active.length - visible.length;
 
