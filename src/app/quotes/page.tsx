@@ -16,7 +16,6 @@ import {
   Grid3X3,
   LayoutList,
   Library,
-  Lightbulb,
   PencilLine,
   Plus,
   Quote as QuoteIcon,
@@ -31,18 +30,19 @@ import {
   X,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { QuoteImageImport, RecognizedPicker, type RecognizedQuote } from "@/components/quotes/quote-image-import";
 
 import { Bookshelf } from "@/components/library/bookshelf";
+import { ReadingSourceButton } from "@/components/library/reading-source-button";
 import { ReadingSyncSection } from "@/components/library/reading-sync-section";
+import readingStyles from "@/components/library/reading-sync-section.module.css";
 import { NoteIndex, NoteReader } from "@/components/library/note-reader";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
-import { PageTitle } from "@/components/ui/page-title";
 import { PageTransition, StaggerItem } from "@/components/ui/page-transition";
 import { Panel } from "@/components/ui/panel";
 import { Textarea } from "@/components/ui/textarea";
@@ -58,7 +58,7 @@ import {
 } from "@/lib/quote-classify";
 import { deleteNote, deleteQuote, refreshNotes, refreshQuotes, saveNote, saveQuote, updateQuote } from "@/lib/storage";
 import { useNotesStore, useQuotesStore } from "@/lib/storage-store";
-import { useGlassMobile } from "@/lib/theme-colors";
+import { useReadingSource } from "@/lib/reading-source";
 import type { Note, Quote } from "@/types";
 
 type Tab = "shelf" | "archive" | "quotes" | "notes";
@@ -100,40 +100,18 @@ function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void 
 
   return (
     <div
-      className="library-tabs inline-flex self-start"
-      aria-label="灵感书库栏目"
+      className={readingStyles.tabs}
+      aria-label="书库栏目"
       role="group"
-      style={{
-        padding: 4,
-        borderRadius: 14,
-        background: "var(--v5-card)",
-        border: "1px solid var(--v5-rule)",
-        boxShadow: "var(--v5-sh-1)",
-      }}
     >
       {tabs.map(({ id, label, Icon }) => {
         const isActive = active === id;
         return (
           <button
-            className="inline-flex items-center"
             aria-pressed={isActive}
             key={id}
             onClick={() => onChange(id)}
             type="button"
-            style={{
-              gap: 7,
-              padding: "10px 18px",
-              borderRadius: 10,
-              border: 0,
-              fontFamily: "var(--v5-serif)",
-              fontSize: 14,
-              fontWeight: isActive ? 500 : 400,
-              cursor: "pointer",
-              background: isActive ? "var(--v5-accent-fill)" : "transparent",
-              color: isActive ? "var(--v5-accent-fill-ink)" : "var(--v5-ink2)",
-              boxShadow: isActive ? "0 2px 8px rgba(var(--v5-accent-rgb),0.18)" : "none",
-              transition: "background var(--v5-dur-fast) var(--v5-ease), color var(--v5-dur-fast) var(--v5-ease)",
-            }}
           >
             <Icon size={13} />
             {label}
@@ -1843,14 +1821,6 @@ function ArchiveSection({
  * QuoteCard variants, AddQuoteModal
  * ────────────────────────────────────────────────────────────────── */
 
-function V5PageHeader() {
-  return (
-    <div>
-      <div className="v5-eyebrow">LIBRARY · 灵感书库</div>
-    </div>
-  );
-}
-
 function V5TodaysPick({
   quote,
   onShuffle,
@@ -3255,16 +3225,10 @@ function ReadingNotebookSection() {
   );
 }
 
-function subscribeBookshelfLink(notify: () => void) {
-  window.addEventListener("hashchange", notify);
-  return () => window.removeEventListener("hashchange", notify);
-}
-
 export default function LibraryPage() {
-  const glassMobile = useGlassMobile();
-  const openBookshelf = useSyncExternalStore(subscribeBookshelfLink, () => window.location.hash === "#bookshelf", () => false);
-  const [chosenTab, setActiveTab] = useState<Tab | null>(null);
-  const activeTab = chosenTab ?? (openBookshelf ? "shelf" : "quotes");
+  const { source, scope } = useReadingSource();
+  const [activeTab, setActiveTab] = useState<Tab>("shelf");
+  const [sourceRevision, setSourceRevision] = useState(0);
   const [scrollToId, setScrollToId] = useState<string | null>(null);
   const [quoteModalId, setQuoteModalId] = useState<string | null>(null);
   const [quoteModalKey, setQuoteModalKey] = useState(0);
@@ -3291,44 +3255,33 @@ export default function LibraryPage() {
 
   return (
     <>
-      {/* Desktop (v5) header + TodaysPick — sit above tabs */}
-      <div className="hidden md:block" style={{ marginBottom: 32 }}>
-        <div className="grid" style={{ gap: 32 }}>
-          <V5PageHeader />
-          <V5TodaysPick
-            onSaveToday={() => todaysPick && onOpenQuote(todaysPick.id)}
-            onShuffle={() => setTodayPickIndex((i) => i + 1)}
-            quote={todaysPick}
-          />
-        </div>
-      </div>
-
-      <PageTransition className="space-y-6">
-        {/* Mobile keeps the old PageTitle header */}
-        <div className="mobile-library-heading md:hidden">
-          <PageTitle
-            description={glassMobile ? undefined : "把值得反复回看的句子和阅读笔记，收进同一座灵感书库里。"}
-            eyebrow={glassMobile ? undefined : "灵感书库"}
-            icon={Lightbulb}
-            title="灵感书库"
-          />
-        </div>
-
-        {glassMobile && <ReadingSyncSection />}
-
-        <TabBar active={activeTab} onChange={(t) => { setActiveTab(t); setScrollToId(null); }} />
-
-        {activeTab === "archive" && (
-          <ArchiveSection notes={notes} onOpenQuote={onOpenQuote} quotes={quotes} />
-        )}
-        {activeTab === "quotes" && <QuotesSection onOpenQuote={onOpenQuote} scrollToId={scrollToId} />}
-        {activeTab === "notes" && <ReadingNotebookSection />}
-        {activeTab === "shelf" && (
+      <PageTransition className={readingStyles.library}>
+        <header className={readingStyles.libraryHeader}>
+          <h1 lang="en" className={readingStyles.libraryTitle}>Reading</h1>
+          <ReadingSourceButton key={scope ?? "loading"} onChange={() => {
+            setSourceRevision((previous) => previous + 1);
+            setActiveTab("shelf");
+            setQuoteModalId(null);
+            setModalScope(null);
+          }} />
+        </header>
+        {source === "local" ? (
           <>
-            {!glassMobile && <ReadingSyncSection />}
-            <div id="bookshelf"><Bookshelf quotes={quotes} /></div>
+            <TabBar active={activeTab} onChange={(t) => { setActiveTab(t); setScrollToId(null); }} />
+            <div className={readingStyles.localBody}>
+              {activeTab === "archive" && <ArchiveSection notes={notes} onOpenQuote={onOpenQuote} quotes={quotes} />}
+              {activeTab === "quotes" && (
+                <div className="space-y-6">
+                  {todaysPick && <V5TodaysPick onSaveToday={() => onOpenQuote(todaysPick.id)}
+                    onShuffle={() => setTodayPickIndex((i) => i + 1)} quote={todaysPick} />}
+                  <QuotesSection onOpenQuote={onOpenQuote} scrollToId={scrollToId} />
+                </div>
+              )}
+              {activeTab === "notes" && <ReadingNotebookSection />}
+              {activeTab === "shelf" && <div id="bookshelf"><Bookshelf quotes={quotes} /></div>}
+            </div>
           </>
-        )}
+        ) : <ReadingSyncSection key={scope + ":" + source + ":" + sourceRevision} />}
       </PageTransition>
 
       {/* Quote stack modal — scoped to a theme bucket when opened from archive,

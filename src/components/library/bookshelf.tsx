@@ -4,6 +4,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { ConfirmButton } from "@/components/ui/confirm-button";
+import { BookCover, BookProgress } from "./reading-sync-section";
+import styles from "./reading-sync-section.module.css";
 import { addBook, quoteCountFor, removeBook, suggestTitlesFromQuotes, updateBook, useBooks } from "@/lib/books";
 import { getTodayISODate, parseISODate } from "@/lib/date";
 import { refreshLifePathState } from "@/lib/life-path-storage";
@@ -34,17 +36,9 @@ function formatDay(iso?: string) {
 function SectionTitle({ children, extra }: { children: React.ReactNode; extra?: React.ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
-      <span className="v5-eyebrow">{children}</span>
+      <h3 className={styles.label}>{children}</h3>
       {extra}
     </div>
-  );
-}
-
-function ProgressBar({ value }: { value: number }) {
-  return (
-    <span className="relative block h-[5px] flex-1 overflow-hidden rounded-full" style={{ background: "rgba(var(--v5-ink-rgb),0.09)" }}>
-      <span className="absolute inset-y-0 left-0 block rounded-full" style={{ width: `${value}%`, background: "var(--v5-accent)", transition: "width 400ms var(--v5-ease-out)" }} />
-    </span>
   );
 }
 
@@ -133,8 +127,7 @@ export function Bookshelf({ quotes }: { quotes: Quote[] }) {
   }, [books]);
   const suggestions = useMemo(() => suggestTitlesFromQuotes(quotes, books), [quotes, books]);
 
-  const thisYear = getTodayISODate().slice(0, 4);
-  const doneThisYear = doneByYear.find(([y]) => y === thisYear)?.[1].length ?? 0;
+  const featured = reading.find((book) => book.id === editingId) ?? reading[0];
 
   const submit = () => {
     if (!form.title.trim()) return;
@@ -149,16 +142,10 @@ export function Bookshelf({ quotes }: { quotes: Quote[] }) {
   };
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-4 sm:gap-6">
       {/* 摘要 + 添加 */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p style={{ margin: 0, fontFamily: SERIF, fontSize: 18, color: "var(--v5-ink)" }}>
-          在读 <span style={{ fontSize: 22, color: "var(--v5-accent)" }}>{reading.length}</span> 本
-          <span aria-hidden style={{ margin: "0 10px", color: "var(--v5-ink-mute)" }}>·</span>
-          想读 <span style={{ fontSize: 22, color: "var(--v5-accent)" }}>{want.length}</span> 本
-          <span aria-hidden style={{ margin: "0 10px", color: "var(--v5-ink-mute)" }}>·</span>
-          今年读完 <span style={{ fontSize: 22, color: "var(--v5-accent)" }}>{doneThisYear}</span> 本
-        </p>
+        <h2 className={styles.label}>{featured ? "在读" : "书架"}</h2>
         <button
           type="button"
           onClick={() => setAdding((v) => !v)}
@@ -185,14 +172,14 @@ export function Bookshelf({ quotes }: { quotes: Quote[] }) {
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="书名"
-              className="min-w-[220px] flex-[2] bg-transparent py-1.5 text-[17px] outline-none placeholder:text-[var(--v5-ink-mute)]"
+              className="min-w-0 flex-[2] bg-transparent py-1.5 text-[17px] outline-none placeholder:text-[var(--v5-ink-mute)]"
               style={{ color: "var(--v5-ink)", fontFamily: SERIF, borderBottom: "1px solid var(--v5-rule)" }}
             />
             <input
               value={form.author}
               onChange={(e) => setForm({ ...form, author: e.target.value })}
               placeholder="作者（可选）"
-              className="min-w-[160px] flex-1 bg-transparent py-1.5 text-[15px] outline-none placeholder:text-[var(--v5-ink-mute)]"
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] outline-none placeholder:text-[var(--v5-ink-mute)]"
               style={{ color: "var(--v5-ink)", fontFamily: SERIF, borderBottom: "1px solid var(--v5-rule)" }}
             />
           </div>
@@ -222,6 +209,45 @@ export function Bookshelf({ quotes }: { quotes: Quote[] }) {
         </form>
       )}
 
+      {featured && (
+        <section aria-label="在读">
+          <article className={styles.feature}>
+            <BookCover book={{ book_id: featured.id, cover_url: null, title: featured.title }} />
+            <div className="min-w-0">
+              <p className={styles.featureKicker}>正在读</p>
+              <h3 className={styles.featureTitle}>{featured.title}</h3>
+              <p className={styles.meta}>
+                {featured.author}{featured.startedAt ? ` · ${formatDay(featured.startedAt)}开始` : ""}{quoteLabel(featured)}
+              </p>
+              <BookProgress book={featured} />
+              {editingId === featured.id ? (
+                <BookEditor book={featured} onClose={() => setEditingId(null)} />
+              ) : (
+                <button className={styles.readLink} onClick={() => setEditingId(featured.id)} type="button">更新进度</button>
+              )}
+            </div>
+          </article>
+          {reading.length > 1 && (
+            <>
+              <h3 className={styles.label}>书架 <span>{reading.length - 1} 本</span></h3>
+              <ul className={styles.shelf}>
+                {reading.filter((book) => book.id !== featured.id).map((book) => (
+                  <li key={book.id}>
+                    <button className={styles.book} onClick={() => setEditingId(book.id)} type="button">
+                      <div className={styles.bookWrap}>
+                        <BookCover book={{ book_id: book.id, cover_url: null, title: book.title }} />
+                        <BookProgress book={book} compact />
+                      </div>
+                      <span className={styles.bookName}>{book.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
       {/* 金句里提到过的书 */}
       {suggestions.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2" style={{ fontFamily: SERIF, fontSize: 14.5 }}>
@@ -239,38 +265,6 @@ export function Bookshelf({ quotes }: { quotes: Quote[] }) {
             </button>
           ))}
         </div>
-      )}
-
-      {/* 在读 */}
-      {reading.length > 0 && (
-        <section>
-          <SectionTitle>在读</SectionTitle>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {reading.map((b) => (
-              <div
-                key={b.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setEditingId(editingId === b.id ? null : b.id)}
-                onKeyDown={(e) => e.key === "Enter" && setEditingId(editingId === b.id ? null : b.id)}
-                className="cursor-pointer px-6 py-5 transition-colors hover:bg-[rgba(var(--v5-accent-rgb),0.04)]"
-                style={panel}
-              >
-                <div style={{ fontFamily: SERIF, fontSize: 19, fontWeight: 600, color: "var(--v5-ink)" }}>《{b.title}》</div>
-                <div className="mt-1" style={{ fontFamily: SERIF, fontSize: 13.5, color: "var(--v5-ink3)" }}>
-                  {b.author ? `${b.author} · ` : ""}
-                  {b.startedAt ? `${formatDay(b.startedAt)}开始` : "在读"}
-                  {quoteLabel(b)}
-                </div>
-                <div className="mt-4 flex items-center gap-4">
-                  <ProgressBar value={b.progress} />
-                  <span style={{ fontFamily: SERIF, fontSize: 16, color: "var(--v5-ink)", fontFeatureSettings: '"lnum" 1' }}>{b.progress}%</span>
-                </div>
-                {editingId === b.id && <BookEditor book={b} onClose={() => setEditingId(null)} />}
-              </div>
-            ))}
-          </div>
-        </section>
       )}
 
       {/* 想读 */}

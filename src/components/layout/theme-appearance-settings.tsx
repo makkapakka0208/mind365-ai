@@ -18,6 +18,7 @@ import {
 import { prepareThemeBackground, setThemeBackground, useThemeBackground } from "@/lib/theme-background";
 import { useDarkTheme, useMobileViewport } from "@/lib/theme-colors";
 import type { ThemePreference } from "@/lib/theme";
+import { LightSettingIcon } from "@/components/layout/light-setting-icon";
 
 export function ThemeAppearanceSettings({ theme }: { theme: ThemePreference }) {
   const { user, loading } = useAuth();
@@ -78,7 +79,7 @@ export function ThemeAppearanceSettings({ theme }: { theme: ThemePreference }) {
     <div className="theme-look-settings">
       <div className="theme-look-background">
         <div>
-          <p className="font-semibold">背景图片</p>
+          <p className="flex items-center gap-2 font-semibold"><LightSettingIcon emoji="🖼️"><ImagePlus size={16} /></LightSettingIcon>背景图片</p>
           <p className="theme-look-hint">为当前主题选图，图片仅保存在当前浏览器。</p>
         </div>
         <div className="theme-look-actions">
@@ -102,7 +103,7 @@ export function ThemeAppearanceSettings({ theme }: { theme: ThemePreference }) {
       </div>
       <details className="theme-look-details" onToggle={(event) => setExpanded(event.currentTarget.open)}>
         <summary>
-          <Palette size={17} aria-hidden="true" />
+          <LightSettingIcon emoji="🎨"><Palette size={17} /></LightSettingIcon>
           <span>自定义当前主题</span>
           <ChevronDown size={17} aria-hidden="true" />
         </summary>

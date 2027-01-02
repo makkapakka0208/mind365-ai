@@ -131,3 +131,19 @@ html[data-tint="light"] .streak-month-day[aria-current="date"] span {
   background: var(--home-accent);
   color: var(--home-on-accent);
 }
+
+.theme-setting-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-setting-emoji { display: none; }
+
+html[data-tint="light"] .theme-setting-icon > :first-child { display: none; }
+
+html[data-tint="light"] .theme-setting-icon > .theme-setting-emoji {
+  display: inline-block;
+  font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+}

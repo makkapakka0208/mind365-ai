@@ -30,6 +30,7 @@ import { toggleTabMode, useTabMode } from "@/lib/tab-mode";
 import { setDiaryConsent, useDiaryConsent } from "@/lib/ai-consent";
 import { fileToAvatarDataUrl, saveProfile, useProfile } from "@/lib/profile";
 import { ThemeAppearanceSettings } from "@/components/layout/theme-appearance-settings";
+import { LightSettingIcon } from "@/components/layout/light-setting-icon";
 import { setThemePreference } from "@/lib/theme";
 import { useThemePreference } from "@/lib/theme-colors";
 
@@ -395,7 +396,7 @@ export default function SettingsPage() {
       </StaggerItem>
 
       <div className="flex items-center gap-2 pt-2">
-        <Settings2 size={16} style={{ color: "var(--m-ink3)" }} />
+        <LightSettingIcon emoji="🎛️"><Settings2 size={16} style={{ color: "var(--m-ink3)" }} /></LightSettingIcon>
         <h3 className="text-sm font-semibold tracking-[0.04em]" style={{ color: "var(--m-ink2)" }}>系统设置</h3>
       </div>
 
@@ -405,7 +406,7 @@ export default function SettingsPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h3 className="flex items-center gap-2 whitespace-nowrap text-lg font-semibold" style={{ color: "var(--m-ink)" }}>
-                <Moon size={20} />
+                <LightSettingIcon emoji="🫧"><Moon size={20} /></LightSettingIcon>
                 外观
               </h3>
             </div>
@@ -455,9 +456,9 @@ export default function SettingsPage() {
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
               style={{ background: "rgba(var(--v5-accent-rgb),0.08)" }}
             >
-              {syncConfigured && user
+              <LightSettingIcon emoji="☁️">{syncConfigured && user
                 ? <Cloud size={18} style={{ color: "var(--m-accent)" }} />
-                : <CloudOff size={18} style={{ color: "var(--m-ink3)" }} />}
+                : <CloudOff size={18} style={{ color: "var(--m-ink3)" }} />}</LightSettingIcon>
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold" style={{ color: "var(--m-ink)" }}>云同步</p>
@@ -512,9 +513,9 @@ export default function SettingsPage() {
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
               style={{ background: "rgba(var(--v5-accent-rgb),0.08)" }}
             >
-              {diaryConsent
+              <LightSettingIcon emoji={diaryConsent ? "🔓" : "🔒"}>{diaryConsent
                 ? <Unlock size={18} style={{ color: "var(--m-accent)" }} />
-                : <Lock size={18} style={{ color: "var(--m-ink3)" }} />}
+                : <Lock size={18} style={{ color: "var(--m-ink3)" }} />}</LightSettingIcon>
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold" style={{ color: "var(--m-ink)" }}>允许 AI 读取日记</p>
@@ -589,7 +590,7 @@ export default function SettingsPage() {
           <div className="space-y-5">
             <div>
               <h3 className="flex items-center gap-2 text-lg font-semibold" style={{ color: "var(--m-ink)" }}>
-                <HardDrive size={20} />
+                <LightSettingIcon emoji="🗃️"><HardDrive size={20} /></LightSettingIcon>
                 数据备份
               </h3>
               <p className="mt-2 text-sm leading-7" style={{ color: "var(--m-ink2)" }}>
