@@ -444,7 +444,7 @@ export function RestPlanHomeCard() {
           <span className="v5-eyebrow">{block.name === "周末" ? "周末计划" : `${block.name}计划`}</span>
           <span style={{ fontFamily: SERIF, fontSize: 14, color: "var(--v5-ink3)" }}>{rangeLabel(block)} · {startsLabel(block)}</span>
         </div>
-        <Link href="/life-path#rest-plan" className="text-[14px] transition-opacity hover:opacity-80" style={{ fontFamily: SERIF, color: "var(--v5-accent)" }}>
+        <Link href="/life-path?view=rest-plan" className="text-[14px] transition-opacity hover:opacity-80" style={{ fontFamily: SERIF, color: "var(--v5-accent)" }}>
           {plan ? "查看 / 调整 →" : "排一份计划 →"}
         </Link>
       </div>
@@ -467,7 +467,7 @@ export function RestPlanHomeCard() {
               ))}
             </div>
             {day.items.length > 8 && (
-              <Link href="/life-path#rest-plan" className="block px-3 pt-1 text-[13px]" style={{ fontFamily: SERIF, color: "var(--v5-ink3)" }}>
+              <Link href="/life-path?view=rest-plan" className="block px-3 pt-1 text-[13px]" style={{ fontFamily: SERIF, color: "var(--v5-ink3)" }}>
                 还有 {day.items.length - 8} 项 →
               </Link>
             )}

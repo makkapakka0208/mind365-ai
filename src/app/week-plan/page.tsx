@@ -898,10 +898,10 @@ export default function WeekPlanPage() {
                 ) : (
                   <Link
                     className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-opacity hover:opacity-80"
-                    href="/life-path"
+                    href="/life-path?view=goals"
                     style={{ background: "var(--v5-accent-fill)", color: "var(--v5-accent-fill-ink)" }}
                   >
-                    前往人生主线
+                    前往目标设定
                   </Link>
                 )}
               </Panel>

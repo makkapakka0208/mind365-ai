@@ -83,7 +83,7 @@ export function HabitQuickRow() {
         const note = shouldNudge(h, index, today) ? "昨天没做" : !week.met && week.daysLeft <= week.required - week.done ? "本周要天天做了" : undefined;
         return <QuickChip key={h.id} habit={h} amount={amount} state={state} note={note} />;
       })}
-      <Link href="/life-path" className="ml-auto text-[13px] transition-opacity hover:opacity-80" style={{ fontFamily: SERIF, color: "var(--v5-ink3)" }}>
+      <Link href="/life-path?view=habits" className="ml-auto text-[13px] transition-opacity hover:opacity-80" style={{ fontFamily: SERIF, color: "var(--v5-ink3)" }}>
         {remaining === 0 ? "今天都完成了 · 补记 →" : "改量 / 补记 →"}
       </Link>
     </div>

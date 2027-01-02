@@ -9,7 +9,7 @@ import { useEffect } from "react";
 export default function TodoRedirect() {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/life-path");
+    router.replace("/life-path?view=todo");
   }, [router]);
   return null;
 }

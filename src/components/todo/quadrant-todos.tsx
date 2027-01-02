@@ -97,15 +97,15 @@ function DueChip({ todo }: { todo: TodoItem }) {
   );
   if (info && colors) {
     return (
-      <span className="relative inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px]" style={{ color: colors.fg, background: colors.bg }}>
-        <CalendarDays size={11} />
+      <span className="relative col-span-2 inline-flex w-fit max-w-full shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] leading-tight sm:px-2" style={{ color: colors.fg, background: colors.bg }}>
+        <CalendarDays className="shrink-0" size={11} />
         {info.label}
         {overlayInput}
       </span>
     );
   }
   return (
-    <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full opacity-50 transition-all sm:opacity-0 sm:group-hover:opacity-50" style={{ color: "var(--v5-ink3)" }}>
+    <span className="relative col-span-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full opacity-50 transition-all sm:opacity-0 sm:group-hover:opacity-50 sm:focus-within:opacity-50" style={{ color: "var(--v5-ink3)" }}>
       <CalendarDays size={13} />
       {overlayInput}
     </span>
@@ -124,7 +124,7 @@ function TodoRow({ todo, color }: { todo: TodoItem; color: string }) {
   };
 
   return (
-    <div className="group flex items-center gap-2.5 py-2">
+    <div className="group grid grid-cols-[1.25rem_minmax(0,1fr)_1.5rem] items-center gap-x-1.5 gap-y-1 py-2 sm:flex sm:gap-2.5">
       <button
         type="button"
         aria-label={todo.done ? "标记为未完成" : "标记为完成"}
@@ -141,6 +141,7 @@ function TodoRow({ todo, color }: { todo: TodoItem; color: string }) {
       {editing ? (
         <input
           autoFocus
+          aria-label="编辑待办"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commitEdit}
@@ -148,14 +149,14 @@ function TodoRow({ todo, color }: { todo: TodoItem; color: string }) {
             if (e.key === "Enter") { e.preventDefault(); commitEdit(); }
             if (e.key === "Escape") { setDraft(todo.text); setEditing(false); }
           }}
-          className="flex-1 bg-transparent text-[15px] outline-none"
+          className="col-span-2 min-w-0 flex-1 bg-transparent text-sm outline-none sm:text-[15px]"
           style={{ color: "var(--v5-ink)", fontFamily: SERIF }}
         />
       ) : (
         <button
           type="button"
           onClick={() => { setDraft(todo.text); setEditing(true); }}
-          className="flex-1 truncate text-left text-[15px] leading-6"
+          className="col-span-2 min-w-0 flex-1 text-left text-sm leading-snug [overflow-wrap:anywhere] sm:truncate sm:text-[15px] sm:leading-6"
           style={{
             color: todo.done ? "var(--v5-ink3)" : "var(--v5-ink)",
             textDecoration: todo.done ? "line-through" : "none",
@@ -172,7 +173,7 @@ function TodoRow({ todo, color }: { todo: TodoItem; color: string }) {
         type="button"
         aria-label="删除"
         onClick={() => deleteTodo(todo.id)}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full opacity-60 transition-all hover:bg-[rgba(var(--v5-ink-rgb),0.06)] sm:opacity-0 sm:group-hover:opacity-60"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full opacity-60 transition-all hover:bg-[rgba(var(--v5-ink-rgb),0.06)] sm:opacity-0 sm:group-hover:opacity-60 sm:focus-visible:opacity-60"
         style={{ color: "var(--v5-ink3)" }}
       >
         <Trash2 size={13} />
@@ -182,29 +183,29 @@ function TodoRow({ todo, color }: { todo: TodoItem; color: string }) {
 }
 
 // ── Quadrant cell（矩阵中的一格，靠发丝线分隔，不再是独立卡片）──
-function QuadCell({ meta, items, style }: { meta: QuadrantMeta; items: TodoItem[]; style?: React.CSSProperties }) {
+function QuadCell({ meta, items }: { meta: QuadrantMeta; items: TodoItem[] }) {
   return (
     <div
-      className="flex min-h-[168px] flex-col px-5 pb-3 pt-4"
-      style={{ background: meta.id === "q1" ? "rgba(var(--v5-accent-rgb),0.05)" : "transparent", ...style }}
+      className="flex min-h-[144px] min-w-0 flex-col px-2.5 pb-3 pt-4 sm:min-h-[168px] sm:px-5"
+      style={{ background: meta.id === "q1" ? "rgba(var(--v5-accent-rgb),0.05)" : "transparent" }}
     >
       {/* header：罗马数字 + 行动词 / 象限条件 + 计数 */}
-      <div className="flex items-start gap-3">
-        <span style={{ fontFamily: SERIF, fontSize: 26, fontWeight: 500, lineHeight: 1, minWidth: 34, color: meta.tone }}>
+      <div className="flex items-start gap-1.5 sm:gap-3">
+        <span className="text-lg sm:min-w-[34px] sm:text-[26px]" style={{ fontFamily: SERIF, fontWeight: 500, lineHeight: 1, color: meta.tone }}>
           {meta.numeral}
         </span>
         <div className="min-w-0 flex-1">
-          <div style={{ fontFamily: SERIF, fontSize: 16, fontWeight: 600, color: "var(--v5-ink)", lineHeight: 1.2 }}>
+          <div className="text-sm sm:text-base" style={{ fontFamily: SERIF, fontWeight: 600, color: "var(--v5-ink)", lineHeight: 1.2 }}>
             {meta.action}
           </div>
-          <div className="mt-1" style={{ fontSize: 10.5, letterSpacing: "0.22em", color: "var(--v5-ink3)" }}>
+          <div className="mt-1 text-[10.5px] sm:tracking-[0.22em]" style={{ color: "var(--v5-ink3)" }}>
             {meta.label}
           </div>
         </div>
         <span
+          className="shrink-0 text-base sm:text-[22px]"
           style={{
             fontFamily: SERIF,
-            fontSize: 22,
             lineHeight: 1,
             color: items.length ? meta.tone : "var(--v5-ink-mute)",
             fontFeatureSettings: '"lnum" 1',
@@ -217,7 +218,7 @@ function QuadCell({ meta, items, style }: { meta: QuadrantMeta; items: TodoItem[
       {/* rows or empty */}
       {items.length === 0 ? (
         <div className="flex flex-1 items-center justify-center py-6">
-          <span style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 13.5, color: "var(--v5-ink-mute)" }}>
+          <span className="text-center text-xs sm:text-[13.5px]" style={{ fontFamily: SERIF, fontStyle: "italic", color: "var(--v5-ink-mute)" }}>
             {meta.empty}
           </span>
         </div>
@@ -392,7 +393,7 @@ export function QuadrantTodos({ className }: { className?: string }) {
         </div>
 
         <div
-          className="quad-matrix grid grid-cols-1 overflow-hidden sm:grid-cols-2"
+          className="quad-matrix grid grid-cols-2 overflow-hidden"
           style={{ background: "var(--v5-card)", border: "1px solid var(--v5-rule)", borderRadius: 22, boxShadow: "var(--v5-sh-2)" }}
         >
           {QUADRANTS.map((meta) => (

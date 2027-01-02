@@ -374,19 +374,13 @@ button {
   .featured-excerpt { animation: none; }
 }
 
-/* 四象限矩阵的十字发丝线：手机单列时只有横线，≥640px 时 2×2 */
-.quad-matrix > * + * {
+/* 四象限矩阵的十字分隔线 */
+.quad-matrix > :nth-child(n + 3) {
   border-top: 1px solid rgba(var(--v5-ink-rgb), 0.10);
 }
 
-@media (min-width: 640px) {
-  .quad-matrix > :nth-child(2) {
-    border-top: none;
-  }
-
-  .quad-matrix > :nth-child(odd) {
-    border-right: 1px solid rgba(var(--v5-ink-rgb), 0.10);
-  }
+.quad-matrix > :nth-child(odd) {
+  border-right: 1px solid rgba(var(--v5-ink-rgb), 0.10);
 }
 
 /* ── v5 utility classes ─────────────────────────────────────────── */

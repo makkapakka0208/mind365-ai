@@ -1,0 +1,284 @@
+.life-goals {
+  display: grid;
+  gap: clamp(14px, 2.5vw, 22px);
+  color: var(--v5-ink);
+  font-family: var(--v5-sans);
+}
+
+.life-path-entries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+
+.life-path-entry {
+  display: flex;
+  min-height: clamp(132px, 19vw, 178px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--v5-ink);
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.life-path-entry:hover {
+  border-color: var(--v5-rule-strong);
+  box-shadow: var(--v5-sh-3);
+}
+
+.life-path-entry svg {
+  flex-shrink: 0;
+  margin-bottom: 9px;
+  color: var(--v5-accent);
+}
+
+.life-path-entry strong {
+  font: 650 clamp(17px, 2.6vw, 23px) / 1.3 var(--v5-serif);
+}
+
+.life-path-entry span {
+  color: var(--v5-ink3);
+  font: clamp(12px, 1.8vw, 15px) / 1.55 var(--v5-sans);
+}
+
+.life-path-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--v5-ink);
+}
+
+.life-path-section-heading h2 {
+  font: 650 clamp(22px, 3vw, 30px) / 1.3 var(--v5-serif);
+}
+
+.life-path-section-heading a {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--v5-rule);
+  border-radius: 50%;
+  background: var(--v5-card);
+  color: var(--v5-accent);
+}
+
+.life-goals-heading,
+.life-goal-heading,
+.life-goal-suggestions summary,
+.life-goal-suggestion-body header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.life-goals-heading h2 {
+  color: var(--v5-ink2);
+  font-size: 14px;
+}
+
+.life-goals-heading h2 i {
+  margin-inline-end: 7px;
+  font: italic 500 24px / 1 var(--v5-serif);
+}
+
+.life-goals-heading button,
+.life-goal-suggestion-body button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border: 1px solid var(--v5-rule-strong);
+  border-radius: 999px;
+  color: var(--v5-accent);
+  font-size: 13px;
+}
+
+.life-goals-heading button {
+  background: var(--v5-card);
+  backdrop-filter: blur(var(--look-blur, 0px));
+}
+
+.life-goals button:not(:disabled):hover {
+  background-color: var(--v5-accent-bg);
+}
+
+.life-goals button:disabled {
+  opacity: .65;
+}
+
+.life-goal-card {
+  min-width: 0;
+  padding: clamp(16px, 3.4vw, 28px);
+  border: 1px solid var(--v5-rule);
+  border-radius: clamp(20px, 3.3vw, 28px);
+  background: var(--v5-card);
+  box-shadow: var(--v5-sh-2);
+  backdrop-filter: blur(var(--look-blur, 0px));
+}
+
+html[data-tint="glass"] .life-goals {
+  --life-goal-display: "Bodoni Moda", var(--v5-serif);
+}
+
+html[data-tint="glass"] :is(.life-goal-card, .life-goals-heading button) {
+  backdrop-filter: blur(var(--look-blur, 16px)) saturate(125%);
+}
+
+html[data-tint="glass"] .life-goals-heading h2 i {
+  font-family: var(--life-goal-display);
+}
+
+.life-goal-empty {
+  padding-block: 42px;
+  text-align: center;
+  color: var(--v5-ink2);
+}
+
+.life-goal-heading {
+  align-items: start;
+}
+
+.life-goal-heading h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 700 clamp(19px, 3vw, 25px) / 1.4 var(--v5-serif);
+}
+
+.life-goal-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  color: var(--v5-ink3);
+}
+
+.life-goal-actions button {
+  display: grid;
+  min-width: 36px;
+  min-height: 36px;
+  place-items: center;
+  padding-inline: 7px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.life-goal-deadline {
+  margin-top: 4px;
+  color: var(--v5-ink3);
+  font-size: 13px;
+}
+
+.life-goal-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 11px;
+  margin-block: clamp(16px, 4vw, 30px) 9px;
+  color: var(--v5-ink2);
+  font-size: clamp(12px, 2vw, 15px);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.life-goal-numbers strong {
+  color: var(--v5-accent);
+  font: 500 clamp(30px, 6vw, 42px) / 1.05 var(--life-goal-display, var(--v5-serif));
+}
+
+.life-goal-numbers span:last-child {
+  margin-inline-start: auto;
+  color: var(--v5-ink3);
+}
+
+.life-goal-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(var(--v5-ink-rgb), .13);
+}
+
+.life-goal-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--v5-accent-soft);
+}
+
+.life-goal-numbers[data-completed="true"] :is(strong, span:last-child) {
+  color: var(--m-success);
+}
+
+.life-goal-progress[data-completed="true"] span {
+  background: var(--m-success);
+}
+
+.life-goal-suggestions {
+  margin-top: 11px;
+  border-top: 1px solid var(--v5-rule);
+}
+
+.life-goal-suggestions summary {
+  min-height: 44px;
+  padding-top: 7px;
+  color: var(--v5-accent);
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.life-goal-suggestions summary::-webkit-details-marker {
+  display: none;
+}
+
+.life-goal-suggestions[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.life-goal-suggestion-body {
+  display: grid;
+  gap: 16px;
+  padding-top: 8px;
+  color: var(--v5-ink2);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.life-goal-suggestion-body header {
+  flex-wrap: wrap;
+}
+
+.life-goal-suggestion-body section + section {
+  border-top: 1px solid var(--v5-rule);
+  padding-top: 12px;
+}
+
+.life-goal-suggestion-body :is(h4, strong) {
+  color: var(--v5-ink);
+  font-weight: 600;
+}
+
+.life-goal-suggestion-body :is(ol, ul) {
+  list-style: revert;
+  padding-inline-start: 1.4em;
+}
+
+.life-goal-suggestion-body ol > li + li {
+  margin-top: 7px;
+}
+
+.life-goal-suggestion-body section > :not(header) {
+  margin-top: 6px;
+}
+
+.life-goal-suggestion-body small {
+  color: var(--v5-ink3);
+}
+
+.life-goal-error {
+  color: var(--m-danger);
+}

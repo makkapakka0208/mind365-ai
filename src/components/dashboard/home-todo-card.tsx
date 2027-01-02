@@ -54,7 +54,7 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
     >
       {/* Header */}
       {glass ? (
-        <Link href="/life-path" aria-label="打开待办清单" className="glass-todo-heading">
+        <Link href="/life-path?view=todo" aria-label="打开待办清单" className="glass-todo-heading">
           <span>To do</span>
           <ChevronRight size={17} aria-hidden="true" />
         </Link>
@@ -70,7 +70,7 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
             </span>
           )}
         </div>
-        <Link className="text-xs" href="/life-path" style={{ color: "var(--m-accent)" }}>
+        <Link className="text-xs" href="/life-path?view=todo" style={{ color: "var(--m-accent)" }}>
           全部 →
         </Link>
       </div>}
@@ -157,7 +157,7 @@ export function HomeTodoCard({ className, glass = false }: { className?: string;
           </AnimatePresence>
           {overflow > 0 && (
             <Link
-              href="/life-path"
+              href="/life-path?view=todo"
               className="block pt-1 text-xs"
               style={{ color: "var(--m-ink3)" }}
             >
